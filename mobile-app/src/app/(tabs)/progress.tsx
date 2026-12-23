@@ -11,6 +11,8 @@ import { SegmentedControl } from '@/components/SegmentedControl';
 import { Sheet } from '@/components/Sheet';
 import { Sparkline } from '@/components/Sparkline';
 import { Card, CardRow, SectionLabel } from '@/components/Surface';
+import { RankingCard, StreakCard } from '@/features/progress/Motivation';
+import { groupRanking, weeklyStreak } from '@/features/progress/streak';
 import { useWeight } from '@/features/progress/weight';
 import { decimal } from '@/features/tools/calc';
 import { ToolGrid } from '@/features/tools/components';
@@ -89,6 +91,12 @@ export default function Progress() {
   const since = now - rangeDays[range] * DAY;
   const lifts = liftsIn(sessions, since, now);
   const muscles = weekMuscles(sessions, startOfWeek(new Date(now)));
+  const streak = weeklyStreak(sessions, now);
+  const trainer = profile.coached ? profile.trainer : null;
+  const ranking = groupRanking(
+    { name: profile.name, photoUri: profile.photoUri, demoPerson: profile.demoPerson, streak },
+    trainer?.id,
+  );
   const weights = entries.filter((e) => e.at >= since);
   const firstWeight = weights[0]?.kg ?? profile.weightKg;
   const lastWeight = entries[entries.length - 1]?.kg ?? profile.weightKg;
@@ -104,6 +112,16 @@ export default function Progress() {
         </Reveal>
 
         <Reveal index={1}>
+          <StreakCard streak={streak} goal={profile.daysPerWeek} />
+        </Reveal>
+
+        {trainer && ranking.length > 1 ? (
+          <Reveal index={2}>
+            <RankingCard rows={ranking} group={`d${trainer.article} ${trainer.name.split(' ')[0]}`} />
+          </Reveal>
+        ) : null}
+
+        <Reveal index={3}>
           <MuscleMap
             title="Volume esta semana"
             note={muscles.length > 0 ? 'Séries por músculo' : 'Sem treinos esta semana'}

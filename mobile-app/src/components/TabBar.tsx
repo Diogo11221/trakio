@@ -44,7 +44,7 @@ export function TabBar({
   const strip = useBottomStrip();
 
   // Installed iPhone app: when iOS leaves a strip below the page, paint it like the bar so the bar reaches
-  // the bottom edge. iOS reports no home indicator there either, so keep the buttons clear of its swipe.
+  // the bottom edge. (The home indicator margin comes from IosWebAppInsets.)
   useEffect(() => {
     if (!strip) return;
     const html = document.documentElement;
@@ -55,7 +55,7 @@ export function TabBar({
   }, [strip]);
 
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, strip ? 34 : 12) }]}>
+    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
       {Platform.OS === 'ios' ? (
         <BlurView intensity={24} tint="dark" style={StyleSheet.absoluteFill} />
       ) : null}

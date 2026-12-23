@@ -80,6 +80,18 @@ export function ProgressSkeleton() {
   return (
     <SkeletonPage>
       <SkTitle w={160} action={170} />
+      <SkCard h={150} style={styles.streak}>
+        <View style={styles.inline}>
+          <Bone w={46} h={46} r={23} />
+          <View style={styles.lines}>
+            <Bone w={60} h={10} />
+            <Bone w="60%" h={20} r={8} />
+          </View>
+        </View>
+        <Bone h={8} r={4} />
+        <Bone w="70%" h={11} />
+      </SkCard>
+      <SkList count={4} lead="avatar" />
       <SkCard h={330}>
         <Bone w="45%" h={15} />
         <View style={styles.figures}>
@@ -200,5 +212,6 @@ const styles = StyleSheet.create({
   lines: { flex: 1, gap: 10 },
   chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   figures: { flexDirection: 'row', justifyContent: 'center', gap: 40, paddingTop: 16 },
+  streak: { justifyContent: 'space-between' },
   stats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' },
 });

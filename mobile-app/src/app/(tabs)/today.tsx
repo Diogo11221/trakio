@@ -17,6 +17,8 @@ import { TodaySkeleton } from '@/components/skeletons';
 import { Card } from '@/components/Surface';
 import { goalsFor, mealTotals, useDiary } from '@/features/nutrition/diary';
 import { templateFor } from '@/features/workout/data';
+import { StreakChip } from '@/features/progress/Motivation';
+import { weeklyStreak } from '@/features/progress/streak';
 import { nextPlanId, readinessFrom, sameDay, useHistory } from '@/features/workout/history';
 import { useStartWorkout } from '@/features/workout/useStartWorkout';
 import { dayKey } from '@/lib/persist';
@@ -36,6 +38,7 @@ export default function Today() {
   const { startPlan, resume, inProgress, current } = useStartWorkout();
 
   const readiness = readinessFrom(sessions, now.getTime());
+  const streak = weeklyStreak(sessions, now.getTime());
   const doneToday = sessions.find((s) => sameDay(s.finishedAt, now.getTime()));
   const plan = templateFor(nextPlanId(sessions))!;
   const eaten = mealTotals(mealsOn(dayKey(now)));
@@ -55,9 +58,17 @@ export default function Today() {
             {greeting(now)}, {firstName(profile.name)}
           </AppText>
         </View>
-        <PressableScale onPress={() => router.navigate('/profile')} accessibilityLabel="Perfil">
-          <Avatar photoUri={profile.photoUri} demoPerson={profile.demoPerson} size={42} name={profile.name} />
-        </PressableScale>
+        <View style={styles.headerSide}>
+          <PressableScale
+            onPress={() => router.navigate('/progress')}
+            accessibilityLabel={`Ofensiva de ${streak.weeks} semanas. Ver progresso`}
+          >
+            <StreakChip weeks={streak.weeks} />
+          </PressableScale>
+          <PressableScale onPress={() => router.navigate('/profile')} accessibilityLabel="Perfil">
+            <Avatar photoUri={profile.photoUri} demoPerson={profile.demoPerson} size={42} name={profile.name} />
+          </PressableScale>
+        </View>
       </Reveal>
 
       <Reveal index={1}>
@@ -213,7 +224,8 @@ function MeterBar({ index, on }: { index: number; on: boolean }) {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerText: { gap: 4 },
+  headerText: { gap: 4, flexShrink: 1 },
+  headerSide: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   date: { fontFamily: fonts.uiMedium },
   readiness: { padding: 16, gap: 10 },
   readinessTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

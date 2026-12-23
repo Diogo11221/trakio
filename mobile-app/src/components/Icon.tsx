@@ -65,6 +65,8 @@ export const icons = {
   tabToday: require('@/assets/figma/tab-today.svg'),
   tabTrain: require('@/assets/figma/tab-train.svg'),
   trophy: require('@/assets/figma/icon-trophy.svg'),
+  flame: require('@/assets/icons/flame.svg'),
+  flameOff: require('@/assets/icons/flame-off.svg'),
   users: require('@/assets/figma/icon-users.svg'),
   verified: require('@/assets/figma/icon-verified.svg'),
 } satisfies Record<string, ImageSource>;

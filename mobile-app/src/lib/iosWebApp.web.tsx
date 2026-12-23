@@ -28,9 +28,12 @@ const drawnUnderClock = () =>
   document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.getAttribute('content') ===
   'black-translucent';
 
+/** Bottom margin iOS gives native apps on iPhones with Face ID. */
+const HOME_INDICATOR = 34;
+
 const StripContext = createContext(0);
 
-/** Gives the installed iPhone app the notch margin iOS forgets to report. */
+/** Gives the installed iPhone app the notch and home indicator margins iOS forgets to report. */
 export function IosWebAppInsets({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const [strip, setStrip] = useState(measureStrip);
@@ -45,11 +48,17 @@ export function IosWebAppInsets({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Under the clock, the missing height is the status bar the page is drawn under.
-  const fixed = useMemo(
-    () => (strip > 0 && insets.top === 0 && drawnUnderClock() ? { ...insets, top: strip } : insets),
-    [insets, strip],
-  );
+  const fixed = useMemo(() => {
+    if (strip === 0) return insets;
+    return {
+      ...insets,
+      // Under the clock, the missing height is the status bar the page is drawn under.
+      top: insets.top === 0 && drawnUnderClock() ? strip : insets.top,
+      // iOS reports no home indicator either: give every bottom bar, field and button the room
+      // native apps get, so a tap near the bottom does not become the swipe that leaves the app.
+      bottom: insets.bottom === 0 ? HOME_INDICATOR : insets.bottom,
+    };
+  }, [insets, strip]);
 
   return (
     <SafeAreaInsetsContext.Provider value={fixed}>
