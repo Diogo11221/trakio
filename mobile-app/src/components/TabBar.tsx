@@ -55,7 +55,7 @@ export function TabBar({
   }, [strip]);
 
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, strip ? 22 : 12) }]}>
+    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, strip ? 34 : 12) }]}>
       {Platform.OS === 'ios' ? (
         <BlurView intensity={24} tint="dark" style={StyleSheet.absoluteFill} />
       ) : null}
