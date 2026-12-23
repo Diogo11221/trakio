@@ -32,6 +32,8 @@ export type ChatViewProps = {
 export function ChatView({ messages, mine, avatar, name, subtitle, onOpenProfile, onSend, attach }: ChatViewProps) {
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState('');
+  // The web textarea does not grow by itself: follow its content between one and five lines.
+  const [inputHeight, setInputHeight] = useState(36);
   const [attachOpen, setAttachOpen] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   // Messages that were already on screen don't animate in; new ones do.
@@ -75,12 +77,15 @@ export function ChatView({ messages, mine, avatar, name, subtitle, onOpenProfile
           onPress={onOpenProfile}
           disabled={!onOpenProfile}
           style={styles.who}
+          wrapperStyle={styles.whoWrap}
           accessibilityLabel={onOpenProfile ? `Ver perfil de ${name}` : name}
         >
           {avatar}
-          <View>
-            <AppText style={styles.name}>{name}</AppText>
-            <AppText variant="caption" tone="muted">
+          <View style={styles.headerText}>
+            <AppText style={styles.name} numberOfLines={1}>
+              {name}
+            </AppText>
+            <AppText variant="caption" tone="muted" numberOfLines={1}>
               {subtitle}
             </AppText>
           </View>
@@ -126,7 +131,9 @@ export function ChatView({ messages, mine, avatar, name, subtitle, onOpenProfile
             selectionColor={colors.volt}
             keyboardAppearance="dark"
             multiline
-            style={styles.inputText}
+            numberOfLines={1}
+            onContentSizeChange={(e) => setInputHeight(e.nativeEvent.contentSize.height)}
+            style={[styles.inputText, Platform.OS === 'web' && { height: Math.min(Math.max(inputHeight, 36), 110) }]}
             accessibilityLabel="Mensagem"
           />
           <PressableScale
@@ -211,6 +218,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   who: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  whoWrap: { flex: 1 },
   empty: { textAlign: 'center', marginTop: 24 },
   name: { fontFamily: fonts.uiSemiBold, fontSize: 15, color: colors.text },
   thread: { paddingHorizontal: pagePadding, paddingTop: 16, paddingBottom: 16, gap: 12 },
@@ -284,12 +292,14 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     gap: 8,
   },
+  headerText: { flexShrink: 1 },
   inputText: {
     flex: 1,
     minHeight: 36,
     maxHeight: 110,
     paddingTop: 9,
     paddingBottom: 9,
+    paddingHorizontal: 4,
     fontFamily: fonts.ui,
     fontSize: 14,
     color: colors.text,

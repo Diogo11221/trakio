@@ -133,8 +133,9 @@ export default function StudentDetail() {
           <Reveal index={3}>
             <MuscleMap
               title="Volume desta semana"
-              note={student.volumeNote ?? 'Arrasta para rodar'}
-              height={170}
+              note={student.volumeNote ?? (student.volume ? 'Séries por músculo' : 'Sem treinos esta semana')}
+              height={190}
+              muscles={student.volume}
               accessibilityLabel={`Mapa muscular de ${student.name}`}
             />
           </Reveal>

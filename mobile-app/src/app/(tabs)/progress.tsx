@@ -59,7 +59,7 @@ function liftsIn(sessions: Session[], since: number, now: number): Lift[] {
     });
 }
 
-/** Sets per muscle group this week, for the 3D map tags. */
+/** Sets per muscle group this week, most worked first, for the body map. */
 function weekMuscles(sessions: Session[], weekStart: number): MuscleTag[] {
   const sets = new Map<string, number>();
   for (const s of sessions) {
@@ -71,7 +71,6 @@ function weekMuscles(sessions: Session[], weekStart: number): MuscleTag[] {
   }
   return [...sets.entries()]
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 3)
     .map(([label, count], i) => ({ label, sets: String(count), hot: i < 2 }));
 }
 
@@ -106,7 +105,7 @@ export default function Progress() {
         <Reveal index={1}>
           <MuscleMap
             title="Volume esta semana"
-            note={muscles.length > 0 ? 'Arrasta para rodar' : 'Sem treinos esta semana'}
+            note={muscles.length > 0 ? 'Séries por músculo' : 'Sem treinos esta semana'}
             muscles={muscles}
             accessibilityLabel={
               muscles.length > 0

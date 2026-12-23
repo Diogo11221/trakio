@@ -1,3 +1,4 @@
+import type { MuscleTag } from '@/components/MuscleMap';
 import type { Person } from '@/components/Portrait';
 
 /** Mock data for the trainer app until backend-core exposes it — values match Figma "05 · App · PT". */
@@ -28,6 +29,8 @@ export type Student = {
   stats?: { workouts: string; maxLoad: string; maxLoadChange: string; maxLoadLabel: string; readiness: number };
   ai?: { title: string; body: string; action: string };
   volumeNote?: string;
+  /** Sets per muscle group this week, most worked first. */
+  volume?: MuscleTag[];
 };
 
 const demoStudents: (Omit<Student, 'id' | 'person'> & { id: Person })[] = [
@@ -50,6 +53,12 @@ const demoStudents: (Omit<Student, 'id' | 'person'> & { id: Person })[] = [
       action: 'Aplicar semana leve',
     },
     volumeNote: 'Dorsais abaixo do alvo',
+    volume: [
+      { label: 'Peito', sets: '14', hot: true },
+      { label: 'Ombros', sets: '10', hot: true },
+      { label: 'Braços', sets: '8', hot: false },
+      { label: 'Costas', sets: '4', hot: false },
+    ],
   },
   {
     id: 'ana',
@@ -70,6 +79,11 @@ const demoStudents: (Omit<Student, 'id' | 'person'> & { id: Person })[] = [
       action: 'Enviar treino em casa',
     },
     volumeNote: 'Pernas abaixo do alvo',
+    volume: [
+      { label: 'Costas', sets: '9', hot: true },
+      { label: 'Peito', sets: '6', hot: true },
+      { label: 'Pernas', sets: '4', hot: false },
+    ],
   },
   {
     id: 'joao',
@@ -90,6 +104,11 @@ const demoStudents: (Omit<Student, 'id' | 'person'> & { id: Person })[] = [
       action: 'Aplicar variação',
     },
     volumeNote: 'Costas no alvo',
+    volume: [
+      { label: 'Costas', sets: '16', hot: true },
+      { label: 'Pernas', sets: '12', hot: true },
+      { label: 'Ombros', sets: '5', hot: false },
+    ],
   },
   {
     id: 'carla',
