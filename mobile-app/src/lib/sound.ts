@@ -15,13 +15,29 @@ export function setPlimEnabled(value: boolean) {
   enabled = value;
 }
 
+/** Browsers only play sound by themselves (end of rest) after it has been played once from a tap. */
+function unlockOnTap(p: AudioPlayer) {
+  document.addEventListener(
+    'click',
+    () => {
+      p.muted = true;
+      p.play();
+      p.pause();
+      p.muted = false;
+    },
+    { once: true, capture: true },
+  );
+}
+
 async function ensurePlayer(): Promise<AudioPlayer | null> {
-  if (Platform.OS === 'web') return null;
   if (!configured) {
     configured = true;
     await setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'duckOthers' }).catch(() => undefined);
   }
-  if (!player) player = createAudioPlayer(require('@/assets/sounds/plim.wav'));
+  if (!player) {
+    player = createAudioPlayer(require('@/assets/sounds/plim.wav'));
+    if (Platform.OS === 'web') unlockOnTap(player);
+  }
   return player;
 }
 

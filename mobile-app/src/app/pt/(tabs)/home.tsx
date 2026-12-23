@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { showAlert } from '@/lib/alert';
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { Avatar } from '@/components/Avatar';
@@ -113,7 +114,7 @@ export default function TrainerHome() {
                   <PressableScale
                     haptic="press"
                     onPress={() =>
-                      Alert.alert(
+                      showAlert(
                         'Videochamada',
                         'As videochamadas chegam com o backend. Por agora, combina a chamada pelo chat.',
                         [

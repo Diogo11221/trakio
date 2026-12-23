@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { InstallPrompt } from '@/components/InstallPrompt';
 import { Logo } from '@/components/Logo';
 import { OptionCard } from '@/components/OptionCard';
 import { Reveal } from '@/components/Screen';
@@ -40,6 +41,11 @@ const HERO_HEIGHT = 250;
 export default function Welcome() {
   const insets = useSafeAreaInsets();
   const { mode, setMode } = useSettings();
+  // Links from the landing page: ?perfil=pt picks the trainer, ?instalar=1 opens the install steps.
+  const { perfil, instalar } = useLocalSearchParams<{ perfil?: string; instalar?: string }>();
+  useEffect(() => {
+    if (perfil === 'pt') setMode('trainer');
+  }, [perfil, setMode]);
 
   // The 3D render "breathes" very slowly so the screen never feels static.
   const breath = useSharedValue(0);
@@ -75,6 +81,7 @@ export default function Welcome() {
 
         <View style={[styles.logo, { top: insets.top + 12 }]}>
           <Logo size={28} />
+          <InstallPrompt autoOpen={instalar === '1'} />
         </View>
 
         <View style={styles.content}>
@@ -126,7 +133,7 @@ const styles = StyleSheet.create({
   hero: { height: HERO_HEIGHT, overflow: 'hidden' },
   fadeTop: { position: 'absolute', top: 0, left: 0, right: 0, height: 70 },
   fadeBottom: { position: 'absolute', top: 80, left: 0, right: 0, height: 170 },
-  logo: { position: 'absolute', left: 24 },
+  logo: { position: 'absolute', left: 24, right: pagePadding, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   content: { marginTop: -36, paddingHorizontal: pagePadding, gap: 12 },
   gap: { height: 4 },
   bottom: { marginTop: 'auto', paddingTop: 28, paddingHorizontal: pagePadding, gap: 16, alignItems: 'center' },

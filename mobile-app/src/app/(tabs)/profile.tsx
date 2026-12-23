@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
+import { showAlert } from '@/lib/alert';
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { Avatar } from '@/components/Avatar';
@@ -31,7 +32,7 @@ export default function Profile() {
   const kg = (v: number) => `${String(v).replace('.', ',')} kg`;
 
   const signOut = () =>
-    Alert.alert('Terminar sessão?', 'Vais precisar de entrar outra vez para ver o teu plano.', [
+    showAlert('Terminar sessão?', 'Vais precisar de entrar outra vez para ver o teu plano.', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Terminar sessão',
@@ -45,13 +46,13 @@ export default function Profile() {
     ]);
 
   const devicesInfo = () =>
-    Alert.alert(
+    showAlert(
       'Relógio e Apple Health',
-      'A ligação ao Apple Health (sono, passos, frequência cardíaca) precisa da versão instalada da app — não funciona no Expo Go. Por agora, a prontidão é calculada a partir dos teus treinos.',
+      'A ligação ao Apple Health (sono, passos, frequência cardíaca) precisa da app da App Store, que ainda não existe. Por agora, a prontidão é calculada a partir dos teus treinos.',
     );
 
   const removeAccount = () =>
-    Alert.alert('Apagar esta conta de teste?', 'O perfil e os dados guardados neste telemóvel são apagados. Não dá para desfazer.', [
+    showAlert('Apagar esta conta de teste?', 'O perfil e os dados guardados neste telemóvel são apagados. Não dá para desfazer.', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Apagar conta',
@@ -150,22 +151,28 @@ export default function Profile() {
             <SettingRow
               label="Som do fim do descanso"
               trailing={<Toggle value={restSound} onChange={setRestSound} accessibilityLabel="Som do fim do descanso" />}
+              last={Platform.OS === 'web'}
             />
-            <SettingRow
-              label="Vibração"
-              trailing={<Toggle value={vibration} onChange={setVibration} accessibilityLabel="Vibração" />}
-            />
-            <SettingRow
-              label="Alerta com ecrã bloqueado"
-              trailing={
-                <Toggle
-                  value={lockScreenAlert}
-                  onChange={setLockScreenAlert}
-                  accessibilityLabel="Alerta com ecrã bloqueado"
+            {/* Browsers can't vibrate an iPhone or schedule a notification for later. */}
+            {Platform.OS === 'web' ? null : (
+              <>
+                <SettingRow
+                  label="Vibração"
+                  trailing={<Toggle value={vibration} onChange={setVibration} accessibilityLabel="Vibração" />}
                 />
-              }
-              last
-            />
+                <SettingRow
+                  label="Alerta com ecrã bloqueado"
+                  trailing={
+                    <Toggle
+                      value={lockScreenAlert}
+                      onChange={setLockScreenAlert}
+                      accessibilityLabel="Alerta com ecrã bloqueado"
+                    />
+                  }
+                  last
+                />
+              </>
+            )}
           </Card>
         </Reveal>
 

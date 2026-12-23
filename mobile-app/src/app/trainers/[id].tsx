@@ -119,7 +119,7 @@ export default function TrainerProfile() {
         <View style={styles.secure}>
           <Icon name="lock" size={12} />
           <AppText variant="overline" tone="muted" style={styles.regular}>
-            Pagamento seguro via Stripe · cancela quando quiseres
+            Versão de teste: nada é cobrado
           </AppText>
         </View>
       </LinearGradient>
@@ -240,7 +240,7 @@ function HireSheet({
         />
       )}
       <AppText variant="caption" tone="muted" style={styles.center}>
-        {recurring ? 'Cancelas quando quiseres, sem multa. ' : ''}Pagamento seguro via Stripe.
+        {recurring ? 'Cancelas quando quiseres, sem multa. ' : ''}Versão de teste: o cartão é um exemplo e nada é cobrado.
       </AppText>
     </Sheet>
   );

@@ -2,6 +2,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { StyleSheet, View } from 'react-native';
 
+import { keepPhoto } from '@/lib/photo';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
@@ -52,7 +53,7 @@ export function AttachSheet({ visible, onClose, onAttach, sources }: AttachSheet
     const result =
       source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
     if (result.canceled) return;
-    onAttach({ kind: 'photo', uri: result.assets[0].uri });
+    onAttach({ kind: 'photo', uri: await keepPhoto(result.assets[0].uri) });
   };
 
   const allOptions: { id: AttachSource; label: string; icon: IconName }[] = [

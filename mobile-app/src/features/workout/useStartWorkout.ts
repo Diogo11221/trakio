@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { Alert } from 'react-native';
 
+
+import { showAlert } from '@/lib/alert';
 import type { Experience } from '@/features/auth/types';
 import { buildWorkout, exerciseLibrary, templateFor, type PlanId, type WorkoutPlan } from '@/features/workout/data';
 import { lastSets, useHistory } from '@/features/workout/history';
@@ -28,7 +29,7 @@ export function useStartWorkout() {
       router.push('/workout');
       return;
     }
-    Alert.alert('Tens um treino a meio', `${state.plan.title} · ${state.plan.focus} ainda não terminou.`, [
+    showAlert('Tens um treino a meio', `${state.plan.title} · ${state.plan.focus} ainda não terminou.`, [
       { text: 'Continuar esse', onPress: () => router.push('/workout') },
       {
         text: 'Começar este',

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { showAlert } from '@/lib/alert';
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { Avatar } from '@/components/Avatar';
@@ -26,7 +27,7 @@ export function AccountSheet({ visible, onClose }: { visible: boolean; onClose: 
   };
 
   const signOut = () =>
-    Alert.alert('Terminar sessão?', 'Vais precisar de entrar outra vez para ver os teus alunos.', [
+    showAlert('Terminar sessão?', 'Vais precisar de entrar outra vez para ver os teus alunos.', [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Terminar sessão',
