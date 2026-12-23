@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { showAlert } from '@/lib/alert';
 import { AppText } from '@/components/AppText';
@@ -20,6 +21,7 @@ import { useAuth, useClientProfile } from '@/state/auth';
 import { useSettings } from '@/state/settings';
 import { colors, fonts } from '@/theme/tokens';
 import { refreshMockData } from '@/lib/refresh';
+import { screenInfo } from '@/lib/screenInfo';
 
 /** Cliente · Perfil e definições. */
 export default function Profile() {
@@ -69,7 +71,9 @@ export default function Profile() {
     <>
       <Screen gap={14} onRefresh={refreshMockData}>
         <Reveal index={0} style={styles.header}>
-          <Avatar photoUri={profile.photoUri} demoPerson={profile.demoPerson} size={56} name={profile.name} />
+          <ScreenInfoTrigger>
+            <Avatar photoUri={profile.photoUri} demoPerson={profile.demoPerson} size={56} name={profile.name} />
+          </ScreenInfoTrigger>
           <View style={styles.headerText}>
             <AppText variant="heading">{profile.name}</AppText>
             <View style={styles.pills}>
@@ -261,6 +265,23 @@ function SettingRow({
     <PressableScale onPress={onPress} pressedScale={0.99} haptic="tick" accessibilityRole="button" accessibilityLabel={label}>
       {content}
     </PressableScale>
+  );
+}
+
+/** Long press on the photo shows the screen measurements (web build only), to debug the installed app. */
+function ScreenInfoTrigger({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  if (Platform.OS !== 'web') return <>{children}</>;
+  return (
+    <Pressable
+      onLongPress={() => {
+        const info = screenInfo(insets);
+        if (info) showAlert('Medidas do ecrã', info);
+      }}
+      delayLongPress={800}
+    >
+      {children}
+    </Pressable>
   );
 }
 
