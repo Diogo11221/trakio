@@ -6,10 +6,11 @@ const isInstalled = () =>
   (navigator as { standalone?: boolean }).standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 
 /**
- * On iOS 26 and 27 an app added to the home screen is drawn from the top of the screen, under the clock,
- * but the page is a status bar shorter than the screen and env(safe-area-inset-*) reads 0. What is left
- * over is a strip at the bottom the page cannot draw into (WebKit bugs 313800, 336512). Measured on an
- * iPhone 16 Pro Max: screen 956 pt tall, page 894, insets 0, so a 62 pt strip, the status bar's height.
+ * On iOS 26 and 27 the page of an app added to the home screen is a status bar shorter than the screen
+ * and env(safe-area-inset-*) reads 0 (WebKit bugs 313800, 336512). Measured on an iPhone 16 Pro Max:
+ * screen 956 pt tall, page 894, so 62 pt, the status bar's height, are missing.
+ * With an opaque status bar the page simply starts below it. With "black-translucent" it starts under
+ * the clock and the 62 pt are a strip at the bottom the page cannot draw into.
  */
 function measureStrip(): number {
   if (!isIPhone() || !isInstalled()) return 0;
@@ -21,6 +22,11 @@ function measureStrip(): number {
   const strip = Math.round(screenHeight - window.innerHeight);
   return strip > 0 && strip < 120 ? strip : 0;
 }
+
+/** iOS takes the bar style from the page it launched, which can be an older copy than the one served now. */
+const drawnUnderClock = () =>
+  document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.getAttribute('content') ===
+  'black-translucent';
 
 const StripContext = createContext(0);
 
@@ -39,9 +45,9 @@ export function IosWebAppInsets({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // The strip is as tall as the status bar the page is drawn under.
+  // Under the clock, the missing height is the status bar the page is drawn under.
   const fixed = useMemo(
-    () => (strip > 0 && insets.top === 0 ? { ...insets, top: strip } : insets),
+    () => (strip > 0 && insets.top === 0 && drawnUnderClock() ? { ...insets, top: strip } : insets),
     [insets, strip],
   );
 
@@ -52,7 +58,7 @@ export function IosWebAppInsets({ children }: { children: ReactNode }) {
   );
 }
 
-/** Height of the strip iOS leaves below the installed app, 0 when there is none. */
+/** How much shorter than the screen iOS makes the installed iPhone app, 0 anywhere else. */
 export function useBottomStrip(): number {
   return use(StripContext);
 }

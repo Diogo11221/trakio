@@ -170,7 +170,7 @@ function Message({ message, other, mine }: { message: ChatMessage; other: string
     <View style={[styles.messageWrap, mine ? styles.right : styles.left]}>
       {message.kind === 'text' ? (
         <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
-          <AppText style={[styles.text, mine && { color: colors.bg }]}>{message.text}</AppText>
+          <AppText selectable style={[styles.text, mine && { color: colors.bg }]}>{message.text}</AppText>
         </View>
       ) : message.kind === 'photo' ? (
         <View style={[styles.photoBubble, mine ? styles.bubbleMineShape : styles.bubbleTheirsShape]}>
@@ -180,7 +180,7 @@ function Message({ message, other, mine }: { message: ChatMessage; other: string
             contentFit="cover"
             accessibilityLabel={mine ? 'Foto enviada' : `Foto de ${other}`}
           />
-          {message.caption ? <AppText style={styles.caption}>{message.caption}</AppText> : null}
+          {message.caption ? <AppText selectable style={styles.caption}>{message.caption}</AppText> : null}
         </View>
       ) : (
         <View style={[styles.file, mine ? styles.bubbleMine : styles.bubbleTheirs]}>

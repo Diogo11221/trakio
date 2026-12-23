@@ -18,11 +18,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Trakio" />
     <!--
-      Translucent so the app runs edge to edge under the clock. iOS 26/27 then reports 0 for the notch and
-      leaves a strip below the page: src/lib/iosWebApp.web.tsx makes up for both. iOS reads this tag only
-      when the icon is added, so changing it means removing and adding the icon again.
+      "black": iOS 26/27 then draws an opaque bar and starts the page below it. With "black-translucent" it
+      draws the page under the clock but reports 0 for the notch (WebKit bugs 301994, 313800);
+      src/lib/iosWebApp.web.tsx makes up for that while a launch still uses the old tag.
     -->
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
 
     <style id="expo-reset">
       html,
@@ -37,6 +37,20 @@
       body {
         margin: 0;
         overflow: hidden;
+        /* Like a phone app: text is selectable only where it is marked so (chat messages) and in fields. */
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      input,
+      textarea {
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      /* No "save image" preview on a long press: the portraits are sheets with several people on them. */
+      img {
+        -webkit-touch-callout: none;
+        -webkit-user-drag: none;
+        pointer-events: none;
       }
       #root {
         display: flex;
