@@ -12,6 +12,7 @@ import Animated, {
 import { AppText } from '@/components/AppText';
 import { Icon, type IconName } from '@/components/Icon';
 import { haptics } from '@/lib/haptics';
+import { useBottomStrip } from '@/lib/iosWebApp';
 import { colors, fonts } from '@/theme/tokens';
 
 export type TabItems = Record<string, { label: string; icon: IconName }>;
@@ -40,8 +41,21 @@ export function TabBar({
   insets,
   items,
 }: BottomTabBarProps & { items: TabItems }) {
+  const strip = useBottomStrip();
+
+  // Installed iPhone app: paint the strip below the page like the bar, so the bar reaches the bottom
+  // edge, and lift the buttons clear of the home indicator's swipe area.
+  useEffect(() => {
+    if (!strip) return;
+    const html = document.documentElement;
+    html.style.backgroundColor = colors.tabBarSolid;
+    return () => {
+      html.style.backgroundColor = '';
+    };
+  }, [strip]);
+
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+    <View style={[styles.bar, { paddingBottom: strip ? 22 : Math.max(insets.bottom, 12) }]}>
       {Platform.OS === 'ios' ? (
         <BlurView intensity={24} tint="dark" style={StyleSheet.absoluteFill} />
       ) : null}

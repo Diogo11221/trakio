@@ -18,6 +18,8 @@ export const colors = {
   ringTrack: '#17191D',
   success: '#3DB361',
   tabBar: 'rgba(15, 17, 20, 0.94)',
+  /** tabBar as drawn over bg, for places that cannot be translucent. */
+  tabBarSolid: '#0F1114',
   scrim: 'rgba(0, 0, 0, 0.62)',
   glass: 'rgba(0, 0, 0, 0.45)',
   glassBorder: 'rgba(255, 255, 255, 0.1)',

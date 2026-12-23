@@ -18,12 +18,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Trakio" />
     <!--
-      "black", not "black-translucent": on iOS 26/27 a translucent bar makes the installed app lay out
-      under the notch with safe-area insets of 0 and leaves an unpaintable strip, the status bar's height,
-      at the bottom (WebKit bugs 301994, 313800). With an opaque bar iOS starts the page below it.
-      iOS reads this when the icon is added: remove the icon and add it again after changing it.
+      Translucent so the app runs edge to edge under the clock. iOS 26/27 then reports 0 for the notch and
+      leaves a strip below the page: src/lib/iosWebApp.web.tsx makes up for both. iOS reads this tag only
+      when the icon is added, so changing it means removing and adding the icon again.
     -->
-    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
     <style id="expo-reset">
       html,
