@@ -8,6 +8,7 @@ import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { Reveal, Screen } from '@/components/Screen';
+import { StudentsSkeleton } from '@/components/skeletons';
 import { Card } from '@/components/Surface';
 import { AdherenceBar, StudentAvatar, StudentTagPill } from '@/features/pt/components';
 import type { Student } from '@/features/pt/data';
@@ -51,7 +52,7 @@ export default function Students() {
     });
 
   return (
-    <Screen
+    <Screen skeleton={<StudentsSkeleton />} loadKey="pt-students"
       gap={16}
       onRefresh={async () => {
         refresh();

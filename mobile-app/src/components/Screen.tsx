@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Icon } from '@/components/Icon';
+import { useFirstLoad } from '@/components/Skeleton';
 import { haptics } from '@/lib/haptics';
 import { enterRise } from '@/theme/motion';
 import { colors, pagePadding } from '@/theme/tokens';
@@ -31,6 +32,10 @@ type ScreenProps = {
   overlay?: ReactNode;
   /** Enables pull-to-refresh with the spinning Trakio ring. */
   onRefresh?: () => Promise<void>;
+  /** Grey outline of the page, shown while it loads the first time it opens (see useFirstLoad). */
+  skeleton?: ReactNode;
+  /** Names the page for useFirstLoad; required with `skeleton`. */
+  loadKey?: string;
 };
 
 /** Pull distance (pt) at which the ring is fully drawn and a release refreshes. */
@@ -46,8 +51,12 @@ export function Screen({
   contentStyle,
   overlay,
   onRefresh,
+  skeleton,
+  loadKey,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const loading = useFirstLoad(skeleton ? loadKey : undefined);
+  const body = loading ? skeleton : children;
   const padding = { paddingTop: insets.top + 12, paddingBottom: bottomInset, gap };
 
   const [refreshing, setRefreshing] = useState(false);
@@ -140,12 +149,12 @@ export function Screen({
             ) : undefined
           }
         >
-          {children}
+          {body}
         </Animated.ScrollView>
       ) : (
-        <View style={[styles.content, styles.fill, padding, contentStyle]}>{children}</View>
+        <View style={[styles.content, styles.fill, padding, contentStyle]}>{body}</View>
       )}
-      {overlay}
+      {loading ? null : overlay}
     </View>
   );
 }

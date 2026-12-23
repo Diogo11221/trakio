@@ -9,6 +9,7 @@ import { Icon } from '@/components/Icon';
 import { Portrait } from '@/components/Portrait';
 import { PressableScale } from '@/components/PressableScale';
 import { Reveal, Screen } from '@/components/Screen';
+import { TrainersSkeleton } from '@/components/skeletons';
 import { IconButton } from '@/components/Surface';
 import { cities, specialties, trainers, type City, type Specialty, type Trainer } from '@/features/marketplace/data';
 import { layoutGlide } from '@/theme/motion';
@@ -28,7 +29,7 @@ export default function FindTrainer() {
     .sort((a, b) => Number(focus ? b.tags.includes(focus) : 0) - Number(focus ? a.tags.includes(focus) : 0));
 
   return (
-    <Screen gap={16}>
+    <Screen skeleton={<TrainersSkeleton />} loadKey="trainers" gap={16}>
       <Reveal index={0} style={styles.header}>
         <IconButton icon="chevronLeft" onPress={() => router.back()} accessibilityLabel="Voltar" />
         <AppText variant="title" style={styles.title}>

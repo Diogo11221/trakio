@@ -6,6 +6,7 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { MuscleMap, type MuscleTag } from '@/components/MuscleMap';
 import { Reveal, Screen } from '@/components/Screen';
+import { ProgressSkeleton } from '@/components/skeletons';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { Sheet } from '@/components/Sheet';
 import { Sparkline } from '@/components/Sparkline';
@@ -96,7 +97,7 @@ export default function Progress() {
 
   return (
     <>
-      <Screen gap={16} onRefresh={refreshMockData}>
+      <Screen skeleton={<ProgressSkeleton />} loadKey="progress" gap={16} onRefresh={refreshMockData}>
         <Reveal index={0} style={styles.header}>
           <AppText variant="title">Progresso</AppText>
           <SegmentedControl options={ranges} value={range} onChange={setRange} />

@@ -7,6 +7,7 @@ import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { Reveal, Screen } from '@/components/Screen';
+import { PlansSkeleton } from '@/components/skeletons';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { Card } from '@/components/Surface';
 import { trakioTemplates, type PlanSummary } from '@/features/pt/data';
@@ -30,7 +31,7 @@ export default function Plans() {
   const open = (plan: PlanSummary) => router.push({ pathname: '/pt/plan/[id]', params: { id: plan.id } });
 
   return (
-    <Screen gap={16} onRefresh={refreshMockData}>
+    <Screen skeleton={<PlansSkeleton />} loadKey="pt-plans" gap={16} onRefresh={refreshMockData}>
       <Reveal index={0} style={styles.header}>
         <AppText variant="title">Planos</AppText>
         <PressableScale

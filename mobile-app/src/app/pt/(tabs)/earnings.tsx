@@ -6,6 +6,7 @@ import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { Reveal, Screen } from '@/components/Screen';
+import { EarningsSkeleton } from '@/components/skeletons';
 import { Sheet } from '@/components/Sheet';
 import { Card, CardRow } from '@/components/Surface';
 import { SectionHeader, StudentAvatar } from '@/features/pt/components';
@@ -28,7 +29,7 @@ export default function Earnings() {
 
   return (
     <>
-      <Screen gap={16} onRefresh={refreshMockData}>
+      <Screen skeleton={<EarningsSkeleton />} loadKey="pt-earnings" gap={16} onRefresh={refreshMockData}>
         <Reveal index={0} style={styles.header}>
           <AppText variant="title">Ganhos</AppText>
           <PressableScale onPress={() => setSheet('month')} style={styles.month} accessibilityRole="button" accessibilityLabel="Escolher mês">

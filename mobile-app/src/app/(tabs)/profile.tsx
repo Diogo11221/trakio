@@ -9,6 +9,7 @@ import { Avatar } from '@/components/Avatar';
 import { Portrait } from '@/components/Portrait';
 import { PressableScale } from '@/components/PressableScale';
 import { Reveal, Screen } from '@/components/Screen';
+import { ProfileSkeleton } from '@/components/skeletons';
 import { Card, CardRow, Pill, SectionLabel } from '@/components/Surface';
 import { Toggle } from '@/components/Toggle';
 import { PremiumSheet } from '@/features/nutrition/PremiumSheet';
@@ -67,7 +68,7 @@ export default function Profile() {
 
   return (
     <>
-      <Screen gap={14} onRefresh={refreshMockData}>
+      <Screen skeleton={<ProfileSkeleton />} loadKey="profile" gap={14} onRefresh={refreshMockData}>
         <Reveal index={0} style={styles.header}>
           <Avatar photoUri={profile.photoUri} demoPerson={profile.demoPerson} size={56} name={profile.name} />
           <View style={styles.headerText}>

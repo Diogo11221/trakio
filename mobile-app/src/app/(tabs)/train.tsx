@@ -10,6 +10,7 @@ import { Icon } from '@/components/Icon';
 import { Portrait } from '@/components/Portrait';
 import { PressableScale } from '@/components/PressableScale';
 import { Reveal, Screen } from '@/components/Screen';
+import { TrainSkeleton } from '@/components/skeletons';
 import { Sheet } from '@/components/Sheet';
 import { Card, CardRow, SectionLabel } from '@/components/Surface';
 import { exerciseLibrary, planTemplates } from '@/features/workout/data';
@@ -50,7 +51,7 @@ export default function Train() {
 
   return (
     <>
-      <Screen gap={16} onRefresh={refreshMockData}>
+      <Screen skeleton={<TrainSkeleton />} loadKey="train" gap={16} onRefresh={refreshMockData}>
         <Reveal index={0}>
           <AppText variant="title">Treinar</AppText>
         </Reveal>

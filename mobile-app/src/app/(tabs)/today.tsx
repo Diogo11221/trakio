@@ -13,6 +13,7 @@ import { Portrait } from '@/components/Portrait';
 import { PressableScale } from '@/components/PressableScale';
 import { ProgressRing, useRingSweep } from '@/components/ProgressRing';
 import { Reveal, Screen } from '@/components/Screen';
+import { TodaySkeleton } from '@/components/skeletons';
 import { Card } from '@/components/Surface';
 import { goalsFor, mealTotals, useDiary } from '@/features/nutrition/diary';
 import { templateFor } from '@/features/workout/data';
@@ -44,7 +45,7 @@ export default function Today() {
   const lastFromPt = thread ? [...thread.messages].reverse().find((m) => m.from === 'me') : undefined;
 
   return (
-    <Screen gap={18} onRefresh={refreshMockData}>
+    <Screen skeleton={<TodaySkeleton />} loadKey="today" gap={18} onRefresh={refreshMockData}>
       <Reveal index={0} style={styles.header}>
         <View style={styles.headerText}>
           <AppText variant="caption" style={styles.date} tone="muted">

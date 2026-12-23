@@ -8,6 +8,7 @@ import { Icon } from '@/components/Icon';
 import { Avatar } from '@/components/Avatar';
 import { PressableScale } from '@/components/PressableScale';
 import { Reveal, Screen } from '@/components/Screen';
+import { TrainerHomeSkeleton } from '@/components/skeletons';
 import { Card, CardRow } from '@/components/Surface';
 import { AccountSheet } from '@/features/pt/AccountSheet';
 import { SectionHeader, StatStrip, StudentAvatar } from '@/features/pt/components';
@@ -29,7 +30,7 @@ export default function TrainerHome() {
 
   return (
     <>
-      <Screen gap={16} onRefresh={refreshMockData}>
+      <Screen skeleton={<TrainerHomeSkeleton />} loadKey="pt-home" gap={16} onRefresh={refreshMockData}>
         <Reveal index={0} style={styles.header}>
           <View style={styles.headerText}>
             <AppText variant="small" tone="muted">

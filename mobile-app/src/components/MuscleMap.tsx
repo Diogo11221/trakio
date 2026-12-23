@@ -21,8 +21,8 @@ type MuscleMapProps = {
   accessibilityLabel: string;
 };
 
-/** Muscles nobody trained this week: a step lighter than the card so the figure reads. */
-const unlit = '#2A2E36';
+/** Muscles nobody trained this week. */
+const unlit = colors.placeholder;
 
 /* One half of each figure, drawn on a 100 × 210 canvas and mirrored for the other half. */
 type Part = { group: Group | null; d?: string; ellipse?: [number, number, number, number]; rect?: [number, number, number, number] };

@@ -16,6 +16,7 @@ import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { ProgressRing, useRingSweep } from '@/components/ProgressRing';
 import { Reveal, Screen } from '@/components/Screen';
+import { NutritionSkeleton } from '@/components/skeletons';
 import { Card, CardRow, SectionLabel } from '@/components/Surface';
 import { macroLabels, type MacroKey } from '@/features/nutrition/data';
 import { AddMealSheet } from '@/features/nutrition/AddMealSheet';
@@ -92,7 +93,7 @@ export default function Nutrition() {
 
   return (
     <>
-      <Screen
+      <Screen skeleton={<NutritionSkeleton />} loadKey="nutrition"
         gap={18}
         bottomInset={96}
         onRefresh={refreshMockData}
