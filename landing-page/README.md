@@ -11,6 +11,13 @@ npm run build      # type-check + production build
 npm run preview    # serve the production build
 ```
 
+## Link to the app
+
+Every "Instalar", "Entrar" and "Começar" button opens the installable app (`mobile-app`, exported for the web).
+Its address comes from `VITE_APP_URL` (see `src/config.ts`); on Vercel the build fails if it is missing.
+`privacidade.html` and `termos.html` are plain pages served at `/privacidade` and `/termos`: update them when
+data starts going to a server or payments become real.
+
 ## Stack
 
 - **React 19 + TypeScript (strict)**, CSS Modules, tokens in `src/styles/tokens.css` (mirror of the Figma "Trakio Tokens").

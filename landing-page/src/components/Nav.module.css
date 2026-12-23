@@ -69,16 +69,6 @@
   transform: scaleX(1);
 }
 
-.lang {
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.08em;
-  color: var(--color-text-muted);
-}
-.langActive {
-  color: var(--color-text);
-}
-
 .signIn {
   font-size: 14px;
   font-weight: 500;
@@ -97,7 +87,6 @@
 }
 @media (max-width: 860px) {
   .links,
-  .lang,
   .signIn {
     display: none;
   }

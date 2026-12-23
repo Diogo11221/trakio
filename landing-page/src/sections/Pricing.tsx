@@ -2,6 +2,7 @@ import { useRef, type CSSProperties } from 'react';
 import iconNo from '../assets/figma/icon-no.svg';
 import iconYes from '../assets/figma/icon-yes.svg';
 import { useRevealChildren } from '../hooks/useInView';
+import { appLinks } from '../config';
 import styles from './Pricing.module.css';
 
 const features = [
@@ -10,7 +11,7 @@ const features = [
   { label: 'Progresso e carga máxima estimada', free: true },
   { label: 'Mapa muscular 3D', free: true },
   { label: 'Contratar um PT no marketplace', free: true },
-  { label: 'Registo de refeições com IA (foto, voz, texto)', free: false },
+  { label: 'Registo de refeições com IA (foto e voz em breve)', free: false },
 ] as const;
 
 const trainerPerks = [
@@ -35,7 +36,7 @@ export function Pricing() {
       <div className={styles.frame}>
         <header className={styles.header} data-reveal>
           <h2 id="precos-title">Preços simples</h2>
-          <p>Sem fidelização. Cancelas quando quiseres.</p>
+          <p>Sem fidelização. Na versão de teste nada é cobrado.</p>
         </header>
 
         <div className={styles.plans}>
@@ -78,7 +79,7 @@ export function Pricing() {
                 </a>
               </div>
               <div className={`${styles.cell} ${styles.premium}`} role="cell">
-                <a className={styles.voltButton} href="#premium">
+                <a className={styles.voltButton} href={appLinks.start}>
                   Experimentar Premium
                 </a>
               </div>
@@ -102,7 +103,7 @@ export function Pricing() {
               ))}
             </ul>
             <span className={styles.spacer} />
-            <a className={styles.lightButton} href="#criar-perfil-pt">
+            <a className={styles.lightButton} href={appLinks.startAsTrainer}>
               Criar perfil de PT
             </a>
           </aside>

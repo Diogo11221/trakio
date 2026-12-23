@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { appLinks } from '../config';
 import { subscribeScroll } from '../hooks/scrollBus';
 import { useScrollTo } from '../hooks/SmoothScroll';
 import { PrimaryButton } from './Buttons';
@@ -49,10 +50,7 @@ export function Nav() {
           </ul>
         </nav>
         <div className={styles.actions}>
-          <span className={`${styles.lang} mono`} aria-label="Língua: Português">
-            <span className={styles.langActive}>PT</span> / EN
-          </span>
-          <a className={styles.signIn} href="#entrar">
+          <a className={styles.signIn} href={appLinks.signIn}>
             Entrar
           </a>
           <PrimaryButton href="#comecar">Começar grátis</PrimaryButton>

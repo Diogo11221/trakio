@@ -31,7 +31,7 @@ export function HeroCopy({ ref }: { ref?: Ref<HTMLDivElement> }) {
         <ArrowLink href="#para-pts">Sou Personal Trainer</ArrowLink>
       </div>
       <p className={styles.note} style={delay(4)}>
-        iOS, Android e web · liga ao Apple Health e Health Connect
+        Instala-se no iPhone e no Android, sem loja
       </p>
     </div>
   );

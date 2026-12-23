@@ -2,7 +2,9 @@ import { useRef, type CSSProperties } from 'react';
 import iconAndroid from '../assets/figma/icon-android.svg';
 import iconApple from '../assets/figma/icon-apple.svg';
 import logoLarge from '../assets/figma/logo-ring-large.svg';
+import { QrCode } from '../components/QrCode';
 import { Rosette } from '../components/Rosette';
+import { appLinks } from '../config';
 import { useRevealChildren } from '../hooks/useInView';
 import { useScrollProgress } from '../hooks/useScrollProgress';
 import styles from './FinalCta.module.css';
@@ -37,18 +39,28 @@ export function FinalCta() {
         Grátis para começar. Sem cartão.
       </p>
       <div className={styles.actions} data-reveal style={{ '--reveal-delay': '0.18s' } as CSSProperties}>
-        <a className={styles.volt} href="#registo">
+        <a className={styles.volt} href={appLinks.start}>
           Começar grátis
         </a>
-        <a className={styles.store} href="#app-store">
+        <a className={styles.store} href={appLinks.install}>
           <img src={iconApple} alt="" width={18} height={18} />
-          Descarregar para iPhone
+          Instalar no iPhone
         </a>
-        <a className={styles.store} href="#google-play">
+        <a className={styles.store} href={appLinks.install}>
           <img src={iconAndroid} alt="" width={18} height={18} />
-          Descarregar para Android
+          Instalar no Android
         </a>
       </div>
+      <div className={styles.scan} data-reveal style={{ '--reveal-delay': '0.24s' } as CSSProperties}>
+        <QrCode value={appLinks.install} label="Código QR para instalar o Trakio" className={styles.qr} />
+        <p>
+          <strong>Estás no computador?</strong>
+          Aponta a câmara do telemóvel e segue os passos para instalar.
+        </p>
+      </div>
+      <p className={styles.note} data-reveal style={{ '--reveal-delay': '0.3s' } as CSSProperties}>
+        Versão de teste: nada é cobrado e os teus dados ficam só no telemóvel.
+      </p>
     </section>
   );
 }

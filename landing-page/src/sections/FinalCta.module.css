@@ -87,3 +87,51 @@
 .store:hover {
   border-color: var(--color-text-muted);
 }
+
+/* Desktop only: on a phone you're already where the app gets installed. */
+.scan {
+  position: relative;
+  display: none;
+  align-items: center;
+  gap: 20px;
+  max-width: 420px;
+  text-align: left;
+}
+.qr {
+  flex: none;
+  width: 132px;
+  height: 132px;
+  border-radius: 6px;
+}
+.scan p {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--color-text-muted);
+}
+.scan strong {
+  display: block;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.note {
+  position: relative;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-muted);
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 861px) {
+  .scan {
+    display: flex;
+  }
+}
+@media (max-width: 640px) {
+  .actions {
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .volt,
+  .store {
+    justify-content: center;
+  }
+}
