@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { showAlert } from '@/lib/alert';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Logo } from '@/components/Logo';
@@ -48,7 +49,7 @@ export default function SignIn() {
   };
 
   const notYet = () =>
-    Alert.alert('Ainda não disponível', 'Na versão de teste entra-se com email e palavra-passe.');
+    showAlert('Ainda não disponível', 'Na versão de teste entra-se com email e palavra-passe.');
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -78,7 +79,7 @@ export default function SignIn() {
           <Pressable
             hitSlop={8}
             accessibilityRole="link"
-            onPress={() => Alert.alert('Versão de teste', 'Ainda não há recuperação da palavra-passe. Usa uma conta de teste ou cria outra.')}
+            onPress={() => showAlert('Versão de teste', 'Ainda não há recuperação da palavra-passe. Usa uma conta de teste ou cria outra.')}
           >
             <AppText style={styles.link}>Esqueci-me da palavra-passe</AppText>
           </Pressable>

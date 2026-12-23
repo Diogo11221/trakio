@@ -1,6 +1,7 @@
 import { useRef, type CSSProperties } from 'react';
 import topoLines from '../assets/textures-topo.svg';
 import { FitScale } from '../components/FitScale';
+import { appLinks } from '../config';
 import { useRevealChildren } from '../hooks/useInView';
 import { useScrollProgress } from '../hooks/useScrollProgress';
 import { PtDashboard } from '../screens/PtDashboard';
@@ -58,7 +59,7 @@ export function ForTrainers() {
             ))}
           </ul>
           <div className={styles.actions} data-reveal style={{ '--reveal-delay': '0.24s' } as CSSProperties}>
-            <a className={styles.darkButton} href="#criar-perfil-pt">
+            <a className={styles.darkButton} href={appLinks.startAsTrainer}>
               Criar perfil de PT
             </a>
             <a className={styles.textLink} href="#precos">

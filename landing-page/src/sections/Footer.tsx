@@ -1,11 +1,31 @@
 import { Wordmark } from '../components/Wordmark';
+import { appLinks } from '../config';
 import styles from './Footer.module.css';
 
 const columns = [
-  { title: 'Produto', links: ['Treinar', 'Nutrição', 'Progresso', 'Preços'] },
-  { title: 'Para PTs', links: ['Criar perfil', 'Marketplace', 'Pagamentos'] },
-  { title: 'Empresa', links: ['Sobre', 'Contactos', 'Ajuda'] },
-  { title: 'Legal', links: ['Privacidade', 'Termos', 'Cookies'] },
+  {
+    title: 'Produto',
+    links: [
+      { label: 'Treinar', href: '#treinar' },
+      { label: 'Nutrição', href: '#nutricao' },
+      { label: 'Progresso', href: '#evolucao' },
+      { label: 'Preços', href: '#precos' },
+    ],
+  },
+  {
+    title: 'Para PTs',
+    links: [
+      { label: 'Como funciona', href: '#para-pts' },
+      { label: 'Criar perfil', href: appLinks.startAsTrainer },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { label: 'Privacidade', href: '/privacidade' },
+      { label: 'Termos', href: '/termos' },
+    ],
+  },
 ] as const;
 
 /** Rodapé */
@@ -19,7 +39,7 @@ export function Footer() {
           <br />
           Feito em Portugal.
         </p>
-        <small>© 2026 Trakio · Português / English</small>
+        <small>© 2026 Trakio</small>
       </div>
       <nav className={styles.columns} aria-label="Rodapé">
         {columns.map((column) => (
@@ -27,8 +47,8 @@ export function Footer() {
             <h3>{column.title}</h3>
             <ul>
               {column.links.map((link) => (
-                <li key={link}>
-                  <a href="#">{link}</a>
+                <li key={link.label}>
+                  <a href={link.href}>{link.label}</a>
                 </li>
               ))}
             </ul>

@@ -82,7 +82,7 @@ export function PremiumSheet({ visible, onClose, onActivated }: PremiumSheetProp
         <Button label="Confirmar e pagar 4,99 €/mês" height={54} onPress={confirm} />
       )}
       <AppText variant="caption" tone="muted" style={styles.footnote}>
-        Cancelas quando quiseres, sem multa. Pagamento seguro via Stripe.
+        Versão de teste: o cartão é um exemplo e nada é cobrado.
       </AppText>
     </Sheet>
   );

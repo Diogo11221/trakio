@@ -22,6 +22,7 @@ import {
 import { activityLevels, type Goal } from '@/features/tools/calc';
 import { InputCard, MeasureRow } from '@/features/tools/components';
 import { haptics } from '@/lib/haptics';
+import { keepPhoto } from '@/lib/photo';
 import { layoutGlide } from '@/theme/motion';
 import { colors, fonts } from '@/theme/tokens';
 
@@ -88,7 +89,7 @@ export function NameStep({
     const uri = result.canceled ? null : (result.assets[0]?.uri ?? null);
     if (uri) {
       haptics.success();
-      onChange({ photoUri: uri });
+      onChange({ photoUri: await keepPhoto(uri, 400) });
     }
   };
 

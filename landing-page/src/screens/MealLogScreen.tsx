@@ -40,7 +40,7 @@ export function MealLogScreen({ estimate = 'inline' }: { estimate?: 'inline' | '
 
       <div className={styles.composer}>
         <div className={styles.input}>
-          <span>Escreve, fala ou envia foto</span>
+          <span>Escreve o que comeste</span>
           <span className={styles.round}>
             <img src={camera} alt="" style={{ width: 18, height: 18 }} />
           </span>

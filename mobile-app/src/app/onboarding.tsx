@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInRight, FadeOutLeft, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { showAlert } from '@/lib/alert';
 import { AppText } from '@/components/AppText';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
@@ -117,7 +118,7 @@ export default function Onboarding() {
       setIndex(index - 1);
       return;
     }
-    Alert.alert('Sair do registo?', 'A conta fica criada. Quando voltares a entrar, continuas a partir daqui.', [
+    showAlert('Sair do registo?', 'A conta fica criada. Quando voltares a entrar, continuas a partir daqui.', [
       { text: 'Continuar registo', style: 'cancel' },
       {
         text: 'Sair',
@@ -154,7 +155,7 @@ export default function Onboarding() {
       router.replace(homeFor(saved));
     } catch {
       setSaving(false);
-      Alert.alert('Não foi possível guardar', 'Tenta outra vez.');
+      showAlert('Não foi possível guardar', 'Tenta outra vez.');
     }
   };
 

@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   FadeIn,
   useAnimatedStyle,
@@ -10,6 +10,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
+import { showAlert } from '@/lib/alert';
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
@@ -77,7 +78,7 @@ export default function Nutrition() {
   };
 
   const askRemove = (meal: MealEntry) =>
-    Alert.alert('Apagar esta refeição?', summary(meal.items), [
+    showAlert('Apagar esta refeição?', summary(meal.items), [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Apagar',

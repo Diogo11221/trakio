@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { showAlert } from '@/lib/alert';
 import { Button } from '@/components/Button';
 import { SectionLabel } from '@/components/Surface';
 import {
@@ -42,7 +43,7 @@ function ClientEdit() {
       router.back();
     } catch {
       setSaving(false);
-      Alert.alert('Não foi possível guardar', 'Tenta outra vez.');
+      showAlert('Não foi possível guardar', 'Tenta outra vez.');
     }
   };
 
@@ -87,7 +88,7 @@ function TrainerEdit() {
       router.back();
     } catch {
       setSaving(false);
-      Alert.alert('Não foi possível guardar', 'Tenta outra vez.');
+      showAlert('Não foi possível guardar', 'Tenta outra vez.');
     }
   };
 

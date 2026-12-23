@@ -10,12 +10,16 @@ const questions = [
     a: 'Não. Podes criar os teus planos ou usar modelos prontos. Se quiseres, contratas um PT mais tarde no marketplace, dentro da app.',
   },
   {
-    q: 'Para que servem os dados do relógio?',
-    a: 'Com a tua autorização, lemos o sono, a frequência cardíaca e os passos do Apple Health ou do Health Connect para calcular a tua prontidão e avisar quando precisas de uma semana mais leve. Podes desligar quando quiseres.',
+    q: 'Como instalo no telemóvel?',
+    a: 'Não precisas de loja. No iPhone, abre a app no Safari, toca em Partilhar e escolhe "Adicionar ao ecrã principal". No Android, toca em "Instalar app". Fica com ícone e abre em ecrã inteiro.',
+  },
+  {
+    q: 'Onde ficam os meus dados?',
+    a: 'Nesta versão de teste ficam só no teu telemóvel. Não os recebemos nem fazemos cópia, por isso não passam para outro telemóvel.',
   },
   {
     q: 'Como funciona o pagamento ao PT?',
-    a: 'Pagas o acompanhamento dentro da app, com cartão, através do Stripe. O valor vai diretamente para o PT; o Trakio fica com 10% para manter a plataforma.',
+    a: 'Pagas o acompanhamento dentro da app, com cartão, através do Stripe. O valor vai diretamente para o PT; o Trakio fica com 10% para manter a plataforma. Na versão de teste os pagamentos são simulados e nada é cobrado.',
   },
   {
     q: 'Posso cancelar o Premium quando quiser?',
@@ -23,7 +27,7 @@ const questions = [
   },
   {
     q: 'Em que línguas está disponível?',
-    a: 'Português de Portugal e inglês. Podes mudar de língua a qualquer momento nas definições.',
+    a: 'Por agora só em português de Portugal. O inglês vem a seguir.',
   },
 ] as const;
 
@@ -38,9 +42,7 @@ export function Faq() {
     <section ref={section} className={styles.section} aria-labelledby={`${baseId}-title`}>
       <div className={styles.intro} data-reveal>
         <h2 id={`${baseId}-title`}>Perguntas frequentes</h2>
-        <p>
-          Não encontras a tua? Escreve-nos para <a href="mailto:ola@trakio.pt">ola@trakio.pt</a>
-        </p>
+        <p>O essencial antes de instalares.</p>
       </div>
       <div className={styles.accordion} data-reveal>
         {questions.map((item, index) => {

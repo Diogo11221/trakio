@@ -1,0 +1,74 @@
+.section {
+  position: relative;
+  /* One screen to see it, then --stages screens of scrolling while pinned. */
+  height: calc((1 + var(--stages)) * 100svh);
+  isolation: isolate; /* keep the 3D pop-outs below the fixed nav */
+}
+.anchor {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--nav-height) + 14px) var(--page-gutter) 16px;
+}
+
+.copyStack {
+  display: grid;
+  flex: none;
+}
+.copy {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity, transform;
+}
+.copy:first-child {
+  opacity: 1;
+  visibility: visible;
+}
+.copy h2 {
+  white-space: normal;
+  font-size: clamp(26px, 7vw, 38px);
+}
+.copy p {
+  font-size: 14px;
+  line-height: 20px;
+}
+/* The feature lines only fit on tall screens; the phone needs the room. */
+.copy ul {
+  display: none;
+}
+@media (min-height: 860px) {
+  .copy ul {
+    display: block;
+  }
+  .copy li {
+    height: 38px;
+  }
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  perspective: 1400px;
+}
+.rig {
+  position: absolute !important;
+  left: 50%;
+  top: 0;
+  transform-origin: 50% 0;
+  will-change: transform;
+}

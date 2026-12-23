@@ -19,6 +19,28 @@ npm run typecheck
 npm run lint
 ```
 
+## App web instalável
+
+A mesma app corre no browser e instala-se no telemóvel sem loja: no iPhone, Partilhar → "Adicionar ao ecrã
+principal"; no Android, "Instalar app" em Boas-vindas.
+
+```bash
+npx expo export -p web      # gera dist/ (a Vercel corre isto, ver vercel.json)
+npx serve -s dist           # experimentar o resultado
+```
+
+`public/` tem o `index.html`, o `manifest.json` e os ícones. O que é diferente na web vive em ficheiros `.web.tsx`:
+
+| O quê | Na web |
+| --- | --- |
+| Avisos e confirmações (`lib/alert`) | desenhados pela app; usa sempre `showAlert`, porque `Alert.alert` não faz nada no browser |
+| Fotos (`lib/photo`) | reduzidas e guardadas como imagem; todos os dados partilham cerca de 5 MB |
+| Som do fim do descanso (`lib/sound`) | desbloqueado no primeiro toque durante o treino |
+| Ecrã ligado (`KeepScreenOn`) | pedido ao browser, que pode recusar |
+| Vibração e alerta com ecrã bloqueado | não existem; as opções ficam escondidas no Perfil |
+
+Precisa de internet para abrir (não há service worker).
+
 ## Estrutura
 
 ```

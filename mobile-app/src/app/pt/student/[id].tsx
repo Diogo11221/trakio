@@ -1,10 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { showAlert } from '@/lib/alert';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -183,7 +184,7 @@ export default function StudentDetail() {
             variant="ghost"
             height={46}
             onPress={() =>
-              Alert.alert(
+              showAlert(
                 `Terminar o acompanhamento de ${student.firstName}?`,
                 'Deixas de ver o progresso e a próxima mensalidade já não é cobrada.',
                 [

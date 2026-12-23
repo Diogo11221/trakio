@@ -49,7 +49,7 @@ export function ActivateMarketplaceSheet({
         <View style={styles.flex}>
           <AppText variant="label">Cartão terminado em 4242</AppText>
           <AppText variant="caption" tone="muted">
-            Pagamento seguro via Stripe
+            Versão de teste: nada é cobrado
           </AppText>
         </View>
         <AppText variant="small" tone="muted" style={styles.medium}>

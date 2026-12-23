@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Share, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, Share, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
@@ -46,7 +46,8 @@ export default function Students() {
 
   const invite = () =>
     Share.share({
-      message: 'Junta-te a mim no Trakio para acompanharmos os teus treinos: https://trakio.pt/convite/rita',
+      // Native builds have no public address to share yet.
+      message: `Junta-te a mim no Trakio para acompanharmos os teus treinos${Platform.OS === 'web' ? `: ${window.location.origin}/welcome?instalar=1` : '.'}`,
     });
 
   return (

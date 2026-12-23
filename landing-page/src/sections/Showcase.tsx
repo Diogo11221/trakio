@@ -3,6 +3,7 @@ import { AppViewport, Phone } from '../components/Phone';
 import { subscribeScroll } from '../hooks/scrollBus';
 import { useMediaQuery, usePrefersReducedMotion } from '../hooks/useMediaQuery';
 import { HeroCopy, MobileHero } from './Hero';
+import { MobileStory } from './MobileStory';
 import { StackedStory } from './ScrollStory';
 import { clamp01, Highlight, LIFT_Z, mix, smooth, StageCopy, stageLift, stageVisibility } from './storyParts';
 import { storyStages } from './storyStages';
@@ -325,10 +326,12 @@ function PinnedShowcase() {
 
 export function Showcase() {
   const narrow = useMediaQuery('(max-width: 960px)');
+  const reducedMotion = usePrefersReducedMotion();
   return narrow ? (
     <>
       <MobileHero />
-      <StackedStory />
+      {/* "Reduzir movimento": the stages side by side, nothing moves with the scroll. */}
+      {reducedMotion ? <StackedStory /> : <MobileStory />}
     </>
   ) : (
     <PinnedShowcase />

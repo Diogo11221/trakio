@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   FadeIn,
@@ -16,6 +16,8 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { showAlert } from '@/lib/alert';
+import { keepPhoto } from '@/lib/photo';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { PressableScale } from '@/components/PressableScale';
@@ -106,8 +108,9 @@ export default function MealLog() {
     }
     const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7 };
     const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
-    const uri = result.canceled ? null : (result.assets[0]?.uri ?? null);
-    if (!uri) return;
+    const picked = result.canceled ? null : (result.assets[0]?.uri ?? null);
+    if (!picked) return;
+    const uri = await keepPhoto(picked);
     setPhotoUri(uri);
     setBubbles((b) => [...b, { id: newId('me'), from: 'user', text: null, photoUri: uri, time: formatTimeOfDay(new Date()) }]);
     reply(
@@ -118,14 +121,14 @@ export default function MealLog() {
   };
 
   const pickPhoto = () =>
-    Alert.alert('Juntar foto', undefined, [
+    showAlert('Juntar foto', undefined, [
       { text: 'Tirar foto', onPress: () => attachPhoto('camera') },
       { text: 'Escolher da galeria', onPress: () => attachPhoto('library') },
       { text: 'Cancelar', style: 'cancel' },
     ]);
 
   const voice = () =>
-    Alert.alert('Registo por voz', 'Chega com o servidor de IA. Por agora, usa o microfone do teclado para ditar a refeição.');
+    showAlert('Registo por voz', 'Chega com o servidor de IA. Por agora, usa o microfone do teclado para ditar a refeição.');
 
   const setGrams = (id: string, delta: number) =>
     setFoods((list) => list.map((f) => (f.id === id ? { ...f, grams: Math.max(0, f.grams + delta * GRAM_STEP) } : f)));
