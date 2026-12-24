@@ -79,6 +79,7 @@ export default function RootLayout() {
                           />
                           <Stack.Screen name="workout-done" options={{ animation: 'fade', gestureEnabled: false }} />
                           <Stack.Screen name="meal-log" options={{ presentation: 'modal' }} />
+                          <Stack.Screen name="tutorial" options={{ animation: 'fade', gestureEnabled: false }} />
                           <Stack.Screen name="trainers/index" />
                           <Stack.Screen name="trainers/[id]" />
                           <Stack.Screen name="tools/index" />

@@ -60,6 +60,10 @@ export function AccountSheet({ visible, onClose }: { visible: boolean; onClose: 
       <View style={styles.group}>
         <Row label="Editar perfil" onPress={() => go(() => router.push('/edit-profile'))} />
         <Row
+          label="Ver tutorial"
+          onPress={() => go(() => router.push({ pathname: '/tutorial', params: { role: 'trainer' } }))}
+        />
+        <Row
           label="Verificar perfil"
           value={verificationSent ? 'Em análise' : `${done} de ${steps.length}`}
           onPress={() => go(() => router.push('/pt/verify'))}

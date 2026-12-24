@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
@@ -19,6 +19,7 @@ import { goalsFor, mealTotals, useDiary } from '@/features/nutrition/diary';
 import { templateFor } from '@/features/workout/data';
 import { StreakChip } from '@/features/progress/Motivation';
 import { weeklyStreak } from '@/features/progress/streak';
+import { useFirstRunTutorial } from '@/features/tutorial/seen';
 import { nextPlanId, readinessFrom, sameDay, useHistory } from '@/features/workout/history';
 import { useStartWorkout } from '@/features/workout/useStartWorkout';
 import { dayKey } from '@/lib/persist';
@@ -30,7 +31,10 @@ import { firstName, useClientProfile } from '@/state/auth';
 
 /** Cliente · Hoje. */
 export default function Today() {
-  const [now] = useState(() => new Date());
+  const [now, setNow] = useState(() => new Date());
+  // "Último treino há…" and today's totals follow the clock, not the moment the tab first opened.
+  useFocusEffect(useCallback(() => setNow(new Date()), []));
+  useFirstRunTutorial('client');
   const profile = useClientProfile();
   const { sessions } = useHistory();
   const { mealsOn } = useDiary();
@@ -48,7 +52,10 @@ export default function Today() {
   const lastFromPt = thread ? [...thread.messages].reverse().find((m) => m.from === 'me') : undefined;
 
   return (
-    <Screen skeleton={<TodaySkeleton />} loadKey="today" gap={18} onRefresh={refreshMockData}>
+    <Screen skeleton={<TodaySkeleton />} loadKey="today" gap={18} onRefresh={async () => {
+        await refreshMockData();
+        setNow(new Date());
+      }}>
       <Reveal index={0} style={styles.header}>
         <View style={styles.headerText}>
           <AppText variant="caption" style={styles.date} tone="muted">

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, RefreshControl, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -17,6 +17,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Icon } from '@/components/Icon';
 import { useFirstLoad } from '@/components/Skeleton';
 import { haptics } from '@/lib/haptics';
+import { useWebPull } from '@/lib/webPull';
 import { enterRise } from '@/theme/motion';
 import { colors, pagePadding } from '@/theme/tokens';
 
@@ -89,8 +90,9 @@ export function Screen({
     } else {
       busy.set(withTiming(0, { duration: 220 }));
       cancelAnimation(spin);
+      if (Platform.OS === 'web' && scrollY.get() < 0) scrollY.set(withTiming(0, { duration: 260 }));
     }
-  }, [busy, refreshing, spin]);
+  }, [busy, refreshing, scrollY, spin]);
 
   const ringStyle = useAnimatedStyle(() => {
     const pull = Math.max(0, -scrollY.get());
@@ -106,8 +108,14 @@ export function Screen({
     };
   });
 
+  const scrollRef = useRef<Animated.ScrollView>(null);
+  // In the browser the page itself follows the finger; native scroll views do this on their own.
+  const pageStyle = useAnimatedStyle(() =>
+    Platform.OS === 'web' ? { transform: [{ translateY: Math.max(0, -scrollY.get()) }] } : {},
+  );
+
   const refresh = async () => {
-    if (!onRefresh) return;
+    if (!onRefresh || refreshing) return;
     setRefreshing(true);
     haptics.press();
     try {
@@ -117,6 +125,8 @@ export function Screen({
       setRefreshing(false);
     }
   };
+
+  useWebPull({ scrollRef, enabled: !!onRefresh && scroll && !loading, scrollY, ready: PULL_READY, onRelease: refresh });
 
   return (
     <View style={styles.root}>
@@ -130,6 +140,8 @@ export function Screen({
       ) : null}
       {scroll ? (
         <Animated.ScrollView
+          ref={scrollRef}
+          style={pageStyle}
           onScroll={onScroll}
           scrollEventThrottle={16}
           contentContainerStyle={[styles.content, padding, contentStyle]}

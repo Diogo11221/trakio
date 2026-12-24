@@ -14,6 +14,7 @@ import { AccountSheet } from '@/features/pt/AccountSheet';
 import { SectionHeader, StatStrip, StudentAvatar } from '@/features/pt/components';
 import { agenda, months } from '@/features/pt/data';
 import { useTrainer } from '@/features/pt/store';
+import { useFirstRunTutorial } from '@/features/tutorial/seen';
 import { formatToday, greeting } from '@/lib/format';
 import { refreshMockData } from '@/lib/refresh';
 import { firstName, useTrainerProfile } from '@/state/auth';
@@ -23,6 +24,7 @@ import { colors, fonts } from '@/theme/tokens';
 export default function TrainerHome() {
   const now = new Date();
   const profile = useTrainerProfile();
+  useFirstRunTutorial('trainer');
   const { aiDecisions, students, hiredThisMonth } = useTrainer();
   const [accountOpen, setAccountOpen] = useState(false);
   // Once the trainer acts on an AI suggestion, the student leaves this list.

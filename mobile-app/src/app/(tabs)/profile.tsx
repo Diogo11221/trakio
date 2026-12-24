@@ -150,6 +150,11 @@ export default function Profile() {
           <Card radius={16}>
             <SettingRow label="Calculadoras" value="Massa corporal, calorias…" onPress={() => router.push('/tools')} />
             <SettingRow
+              label="Ver tutorial"
+              value="Como usar a app"
+              onPress={() => router.push({ pathname: '/tutorial', params: { role: 'client' } })}
+            />
+            <SettingRow
               label="Som do fim do descanso"
               trailing={<Toggle value={restSound} onChange={setRestSound} accessibilityLabel="Som do fim do descanso" />}
               last={Platform.OS === 'web'}

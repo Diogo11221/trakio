@@ -3,6 +3,7 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { oneRepMax } from '@/features/tools/calc';
 import { planTemplates, rackRound, templateFor, type PlanId, type WorkoutPlan } from '@/features/workout/data';
 import { accountKey, isArrayOf, isRecord, usePersistentState } from '@/lib/persist';
+import { timeAgo } from '@/lib/timeAgo';
 import { useAuth } from '@/state/auth';
 
 export type Feeling = 'easy' | 'good' | 'hard' | 'max';
@@ -134,7 +135,7 @@ const DAY_MS = 24 * 3600 * 1000;
 export function readinessFrom(sessions: Session[], now: number): { value: number; note: string } {
   const last = sessions[0];
   if (!last) return { value: 85, note: 'Ainda sem treinos · começa com calma' };
-  const daysSince = Math.floor((now - last.finishedAt) / DAY_MS);
+  const daysSince = Math.max(0, Math.floor((now - last.finishedAt) / DAY_MS));
   let value = 80;
   if (last.feeling === 'max') value -= 16;
   else if (last.feeling === 'hard') value -= 8;
@@ -144,7 +145,8 @@ export function readinessFrom(sessions: Session[], now: number): { value: number
   const recent = sessions.filter((s) => now - s.finishedAt < 7 * DAY_MS).length;
   if (recent >= 5) value -= 8;
   value = Math.max(30, Math.min(98, value));
-  const when = daysSince === 0 ? 'Treinaste hoje' : daysSince === 1 ? 'Último treino ontem' : `Último treino há ${daysSince} dias`;
+  const ago = timeAgo(last.finishedAt, now);
+  const when = ago === 'agora mesmo' ? 'Treinaste agora mesmo' : `Último treino ${ago}`;
   const verdict = value >= 75 ? 'pronto para carga' : value >= 55 ? 'treina sem forçar' : 'dia para descansar';
   return { value, note: `${when} · ${verdict}` };
 }
