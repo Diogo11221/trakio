@@ -16,6 +16,7 @@ import { Card, CardRow, SectionLabel } from '@/components/Surface';
 import { exerciseLibrary, planTemplates } from '@/features/workout/data';
 import { nextPlanId, startOfWeek, useHistory, type Session } from '@/features/workout/history';
 import { useStartWorkout } from '@/features/workout/useStartWorkout';
+import { TourTarget } from '@/features/tour/Tour';
 import { formatThousands } from '@/lib/format';
 import { refreshMockData } from '@/lib/refresh';
 import { useClientProfile } from '@/state/auth';
@@ -135,9 +136,11 @@ export default function Train() {
         </Reveal>
 
         <Reveal index={5}>
-          <PressableScale haptic="tap" onPress={() => setFreeOpen(true)} accessibilityLabel="Treino livre" style={styles.freeWorkout}>
-            <AppText style={styles.freeText}>+ Treino livre</AppText>
-          </PressableScale>
+          <TourTarget id="train.free">
+            <PressableScale haptic="tap" onPress={() => setFreeOpen(true)} accessibilityLabel="Treino livre" style={styles.freeWorkout}>
+              <AppText style={styles.freeText}>+ Treino livre</AppText>
+            </PressableScale>
+          </TourTarget>
         </Reveal>
 
         <Reveal index={6}>

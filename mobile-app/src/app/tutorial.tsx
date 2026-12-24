@@ -18,6 +18,7 @@ import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Mascot } from '@/components/Mascot';
 import { PressableScale } from '@/components/PressableScale';
+import { useTour } from '@/features/tour/Tour';
 import { markTutorialSeen } from '@/features/tutorial/seen';
 import { useAuth } from '@/state/auth';
 import { colors, fonts, pagePadding } from '@/theme/tokens';
@@ -128,15 +129,18 @@ export default function Tutorial() {
   const [index, setIndex] = useState(0);
   const last = index === slides.length - 1;
 
-  const close = async () => {
+  const { start } = useTour();
+  const close = async (thenTour = false) => {
     await markTutorialSeen(account?.id);
     if (router.canGoBack()) router.back();
     else router.replace(role === 'trainer' ? '/pt/home' : '/today');
+    // The guided tour runs on the real screens, once this one has gone.
+    if (thenTour) setTimeout(() => start(role), 450);
   };
 
   const next = () => {
     if (last) {
-      close();
+      close(true);
       return;
     }
     pager.current?.scrollTo({ x: (index + 1) * width, animated: true });
@@ -150,7 +154,7 @@ export default function Tutorial() {
           {index + 1} de {slides.length}
         </AppText>
         {last ? null : (
-          <PressableScale onPress={close} haptic="tap" accessibilityRole="button" style={styles.skip}>
+          <PressableScale onPress={() => close()} haptic="tap" accessibilityRole="button" style={styles.skip}>
             <AppText variant="label" tone="muted">
               Saltar
             </AppText>
@@ -189,7 +193,14 @@ export default function Tutorial() {
             <View key={slide.title} style={[styles.dot, i === index && styles.dotOn]} />
           ))}
         </View>
-        <Button label={last ? 'Começar' : 'Seguinte'} onPress={next} />
+        <Button label={last ? 'Mostrar-me a app' : 'Seguinte'} onPress={next} />
+        {last ? (
+          <PressableScale onPress={() => close()} haptic="tap" accessibilityRole="button" style={styles.later}>
+            <AppText variant="label" tone="muted">
+              Agora não
+            </AppText>
+          </PressableScale>
+        ) : null}
       </View>
     </View>
   );
@@ -311,6 +322,7 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.displayBold, fontSize: 28, lineHeight: 34, color: colors.text, textAlign: 'center' },
   text: { textAlign: 'center', lineHeight: 22 },
   bottom: { paddingHorizontal: pagePadding, gap: 20 },
+  later: { alignItems: 'center', marginTop: -8, paddingVertical: 4 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.borderStrong },
   dotOn: { width: 20, backgroundColor: colors.volt },

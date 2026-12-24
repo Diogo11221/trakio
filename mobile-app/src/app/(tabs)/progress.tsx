@@ -20,6 +20,7 @@ import { useClientBody } from '@/features/tools/useClientBody';
 import { Stepper } from '@/features/workout/components/Stepper';
 import { exerciseLibrary } from '@/features/workout/data';
 import { maxSeries, startOfWeek, useHistory, type Session } from '@/features/workout/history';
+import { TourTarget } from '@/features/tour/Tour';
 import { haptics } from '@/lib/haptics';
 import { refreshMockData } from '@/lib/refresh';
 import { useClientProfile } from '@/state/auth';
@@ -112,7 +113,9 @@ export default function Progress() {
         </Reveal>
 
         <Reveal index={1}>
-          <StreakCard streak={streak} goal={profile.daysPerWeek} />
+          <TourTarget id="progress.streak">
+            <StreakCard streak={streak} goal={profile.daysPerWeek} />
+          </TourTarget>
         </Reveal>
 
         {trainer && ranking.length > 1 ? (

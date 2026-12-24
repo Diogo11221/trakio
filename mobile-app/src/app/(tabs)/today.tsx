@@ -22,6 +22,7 @@ import { weeklyStreak } from '@/features/progress/streak';
 import { useFirstRunTutorial } from '@/features/tutorial/seen';
 import { nextPlanId, readinessFrom, sameDay, useHistory } from '@/features/workout/history';
 import { useStartWorkout } from '@/features/workout/useStartWorkout';
+import { TourTarget } from '@/features/tour/Tour';
 import { dayKey } from '@/lib/persist';
 import { useChat } from '@/state/chat';
 import { formatThousands, formatToday, greeting } from '@/lib/format';
@@ -66,12 +67,14 @@ export default function Today() {
           </AppText>
         </View>
         <View style={styles.headerSide}>
-          <PressableScale
-            onPress={() => router.navigate('/progress')}
-            accessibilityLabel={`Ofensiva de ${streak.weeks} semanas. Ver progresso`}
-          >
-            <StreakChip weeks={streak.weeks} />
-          </PressableScale>
+          <TourTarget id="today.streak">
+            <PressableScale
+              onPress={() => router.navigate('/progress')}
+              accessibilityLabel={`Ofensiva de ${streak.weeks} semanas. Ver progresso`}
+            >
+              <StreakChip weeks={streak.weeks} />
+            </PressableScale>
+          </TourTarget>
           <PressableScale onPress={() => router.navigate('/profile')} accessibilityLabel="Perfil">
             <Avatar photoUri={profile.photoUri} demoPerson={profile.demoPerson} size={42} name={profile.name} />
           </PressableScale>
@@ -79,71 +82,75 @@ export default function Today() {
       </Reveal>
 
       <Reveal index={1}>
-        <Card style={styles.readiness}>
-          <View style={styles.readinessTop}>
-            <View style={styles.baseline}>
-              <AppText variant="overline" tone="muted">
-                Prontidão para treinar
-              </AppText>
-              <AppText style={styles.readinessValue}>{readiness.value}</AppText>
-              <AppText variant="numberSmall" tone="muted">
-                / 100
-              </AppText>
+        <TourTarget id="today.readiness">
+          <Card style={styles.readiness}>
+            <View style={styles.readinessTop}>
+              <View style={styles.baseline}>
+                <AppText variant="overline" tone="muted">
+                  Prontidão para treinar
+                </AppText>
+                <AppText style={styles.readinessValue}>{readiness.value}</AppText>
+                <AppText variant="numberSmall" tone="muted">
+                  / 100
+                </AppText>
+              </View>
+              <ReadinessMeter value={readiness.value} />
             </View>
-            <ReadinessMeter value={readiness.value} />
-          </View>
-          <AppText variant="small" tone="muted">
-            {readiness.note}
-          </AppText>
-        </Card>
+            <AppText variant="small" tone="muted">
+              {readiness.note}
+            </AppText>
+          </Card>
+        </TourTarget>
       </Reveal>
 
       <Reveal index={2}>
-        <Card radius={22} style={styles.today}>
-          <View style={styles.render} pointerEvents="none">
-            <Image source={require('@/assets/figma/render-bench.jpg')} style={StyleSheet.absoluteFill} contentFit="cover" />
-            <LinearGradient colors={['rgba(20,22,26,0)', colors.surface]} style={styles.renderFadeBottom} />
-          </View>
-          <LinearGradient
-            colors={[colors.surface, 'rgba(20,22,26,0)', 'rgba(20,22,26,0)']}
-            locations={[0, 0.45, 1]}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-            style={styles.renderFade}
-            pointerEvents="none"
-          />
-          <View style={styles.todayText}>
-            <AppText variant="overline" tone="muted">
-              {inProgress ? 'Treino a meio' : doneToday ? 'Feito hoje' : 'Treino de hoje'}
-            </AppText>
-            <AppText variant="heading">
-              {inProgress ? `${current.title} · ${current.focus}` : doneToday ? `${doneToday.title} · ${doneToday.focus}` : `${plan.title} · ${plan.focus}`}
-            </AppText>
-            <AppText variant="small" tone="muted">
-              {doneToday && !inProgress
-                ? `${Math.max(1, Math.round((doneToday.finishedAt - doneToday.startedAt) / 60000))} min · ${doneToday.sets} séries · ${formatThousands(doneToday.volume)} kg`
-                : `${plan.exercises.length} exercícios · ~${plan.estimatedMinutes} min`}
-            </AppText>
-            <View style={styles.tags}>
-              {(doneToday && !inProgress ? [] : plan.muscles).map((tag) => (
-                <View key={tag} style={styles.tag}>
-                  <AppText variant="overline" tone="muted">
-                    {tag}
-                  </AppText>
-                </View>
-              ))}
+        <TourTarget id="today.workout">
+          <Card radius={22} style={styles.today}>
+            <View style={styles.render} pointerEvents="none">
+              <Image source={require('@/assets/figma/render-bench.jpg')} style={StyleSheet.absoluteFill} contentFit="cover" />
+              <LinearGradient colors={['rgba(20,22,26,0)', colors.surface]} style={styles.renderFadeBottom} />
             </View>
-          </View>
-          <View style={styles.ctaGap} />
-          <Button
-            label={inProgress ? 'Continuar treino' : doneToday ? `Fazer o ${plan.title}` : 'Começar treino'}
-            variant={doneToday && !inProgress ? 'outline' : 'primary'}
-            icon="arrowRight"
-            height={50}
-            style={styles.cta}
-            onPress={() => (inProgress ? resume() : startPlan(plan.id))}
-          />
-        </Card>
+            <LinearGradient
+              colors={[colors.surface, 'rgba(20,22,26,0)', 'rgba(20,22,26,0)']}
+              locations={[0, 0.45, 1]}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+              style={styles.renderFade}
+              pointerEvents="none"
+            />
+            <View style={styles.todayText}>
+              <AppText variant="overline" tone="muted">
+                {inProgress ? 'Treino a meio' : doneToday ? 'Feito hoje' : 'Treino de hoje'}
+              </AppText>
+              <AppText variant="heading">
+                {inProgress ? `${current.title} · ${current.focus}` : doneToday ? `${doneToday.title} · ${doneToday.focus}` : `${plan.title} · ${plan.focus}`}
+              </AppText>
+              <AppText variant="small" tone="muted">
+                {doneToday && !inProgress
+                  ? `${Math.max(1, Math.round((doneToday.finishedAt - doneToday.startedAt) / 60000))} min · ${doneToday.sets} séries · ${formatThousands(doneToday.volume)} kg`
+                  : `${plan.exercises.length} exercícios · ~${plan.estimatedMinutes} min`}
+              </AppText>
+              <View style={styles.tags}>
+                {(doneToday && !inProgress ? [] : plan.muscles).map((tag) => (
+                  <View key={tag} style={styles.tag}>
+                    <AppText variant="overline" tone="muted">
+                      {tag}
+                    </AppText>
+                  </View>
+                ))}
+              </View>
+            </View>
+            <View style={styles.ctaGap} />
+            <Button
+              label={inProgress ? 'Continuar treino' : doneToday ? `Fazer o ${plan.title}` : 'Começar treino'}
+              variant={doneToday && !inProgress ? 'outline' : 'primary'}
+              icon="arrowRight"
+              height={50}
+              style={styles.cta}
+              onPress={() => (inProgress ? resume() : startPlan(plan.id))}
+            />
+          </Card>
+        </TourTarget>
       </Reveal>
 
       <Reveal index={3}>

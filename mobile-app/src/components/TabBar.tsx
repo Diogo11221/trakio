@@ -11,6 +11,7 @@ import Animated, {
 
 import { AppText } from '@/components/AppText';
 import { Icon, type IconName } from '@/components/Icon';
+import { TourTarget } from '@/features/tour/Tour';
 import { haptics } from '@/lib/haptics';
 import { useBottomStrip } from '@/lib/iosWebApp';
 import { colors, fonts } from '@/theme/tokens';
@@ -65,8 +66,8 @@ export function TabBar({
         if (!tab) return null;
         const focused = index === state.index;
         return (
+          <TourTarget key={route.key} id={`tab.${route.name}`} style={styles.tabSlot}>
           <TabButton
-            key={route.key}
             label={tab.label}
             icon={tab.icon}
             focused={focused}
@@ -78,6 +79,7 @@ export function TabBar({
               }
             }}
           />
+          </TourTarget>
         );
       })}
     </View>
@@ -129,6 +131,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   tint: { backgroundColor: colors.tabBar },
+  tabSlot: { flex: 1 },
   tab: { flex: 1, alignItems: 'center', gap: 4 },
   label: { fontFamily: fonts.uiMedium, fontSize: 10 },
 });

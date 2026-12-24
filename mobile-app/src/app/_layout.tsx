@@ -17,6 +17,7 @@ import { WorkoutProvider } from '@/features/workout/store';
 import { DiaryProvider } from '@/features/nutrition/diary';
 import { WeightProvider } from '@/features/progress/weight';
 import { HistoryProvider } from '@/features/workout/history';
+import { TourProvider } from '@/features/tour/Tour';
 import { AuthProvider } from '@/state/auth';
 import { ChatProvider } from '@/state/chat';
 import { SettingsProvider } from '@/state/settings';
@@ -59,6 +60,7 @@ export default function RootLayout() {
                     <WeightProvider>
                       <WorkoutProvider>
                         <StatusBar style="light" />
+                        <TourProvider>
                         <Stack
                           screenOptions={{
                             headerShown: false,
@@ -87,6 +89,7 @@ export default function RootLayout() {
                           <Stack.Screen name="tools/[id]" />
                           <Stack.Screen name="pt" options={{ animation: 'fade', gestureEnabled: false }} />
                         </Stack>
+                        </TourProvider>
                         <IntroOverlay />
                         <UpdatePrompt />
                         <AlertHost />

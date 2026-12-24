@@ -20,6 +20,7 @@ import { goalLabel } from '@/features/tools/data';
 import { currentRelease } from '@/features/updates/release';
 import { updatesSupported } from '@/features/updates/updates';
 import { useCheckUpdates } from '@/features/updates/useCheckUpdates';
+import { TourTarget } from '@/features/tour/Tour';
 import { useAuth, useClientProfile } from '@/state/auth';
 import { useSettings } from '@/state/settings';
 import { colors, fonts } from '@/theme/tokens';
@@ -109,32 +110,34 @@ export default function Profile() {
           <SectionLabel>O meu PT</SectionLabel>
         </Reveal>
         <Reveal index={4}>
-          {coached && profile.trainer ? (
-            <Card radius={16}>
-              <CardRow style={styles.ptRow}>
-                <Portrait person={profile.trainer.id} size={36} />
-                <View style={styles.flex}>
-                  <AppText style={styles.ptName}>{profile.trainer.name}</AppText>
-                  <AppText variant="caption" tone="muted">
-                    {profile.trainer.pack} · {profile.trainer.price}€/{profile.trainer.period}
-                  </AppText>
-                </View>
-                <PressableScale
-                  onPress={() => router.push('/chat')}
-                  style={styles.message}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Mensagem a ${profile.trainer.name}`}
-                >
-                  <AppText style={styles.messageText}>Mensagem</AppText>
-                </PressableScale>
-              </CardRow>
-              <SettingRow label="Encontrar outro PT" onPress={() => router.push('/trainers')} last />
-            </Card>
-          ) : (
-            <Card radius={16}>
-              <SettingRow label="Encontrar um PT" value="Marketplace" onPress={() => router.push('/trainers')} last />
-            </Card>
-          )}
+          <TourTarget id="profile.pt">
+            {coached && profile.trainer ? (
+              <Card radius={16}>
+                <CardRow style={styles.ptRow}>
+                  <Portrait person={profile.trainer.id} size={36} />
+                  <View style={styles.flex}>
+                    <AppText style={styles.ptName}>{profile.trainer.name}</AppText>
+                    <AppText variant="caption" tone="muted">
+                      {profile.trainer.pack} · {profile.trainer.price}€/{profile.trainer.period}
+                    </AppText>
+                  </View>
+                  <PressableScale
+                    onPress={() => router.push('/chat')}
+                    style={styles.message}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Mensagem a ${profile.trainer.name}`}
+                  >
+                    <AppText style={styles.messageText}>Mensagem</AppText>
+                  </PressableScale>
+                </CardRow>
+                <SettingRow label="Encontrar outro PT" onPress={() => router.push('/trainers')} last />
+              </Card>
+            ) : (
+              <Card radius={16}>
+                <SettingRow label="Encontrar um PT" value="Marketplace" onPress={() => router.push('/trainers')} last />
+              </Card>
+            )}
+          </TourTarget>
         </Reveal>
 
         <Reveal index={5}>

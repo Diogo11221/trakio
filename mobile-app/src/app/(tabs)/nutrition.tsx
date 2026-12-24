@@ -25,6 +25,7 @@ import { totals } from '@/features/nutrition/foods';
 import { dayKey } from '@/lib/persist';
 import { useClientProfile } from '@/state/auth';
 import { PremiumSheet } from '@/features/nutrition/PremiumSheet';
+import { TourTarget } from '@/features/tour/Tour';
 import { formatThousands } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { useSettings } from '@/state/settings';
@@ -99,10 +100,12 @@ export default function Nutrition() {
         onRefresh={refreshMockData}
         overlay={
           <Animated.View entering={enterRise(380)} style={styles.fabWrap}>
-            <PressableScale onPress={openLogger} haptic="press" style={styles.fab} accessibilityLabel="Registar com IA">
-              <Icon name="cameraDark" size={18} />
-              <AppText style={styles.fabText}>Registar com IA</AppText>
-            </PressableScale>
+            <TourTarget id="nutrition.ai">
+              <PressableScale onPress={openLogger} haptic="press" style={styles.fab} accessibilityLabel="Registar com IA">
+                <Icon name="cameraDark" size={18} />
+                <AppText style={styles.fabText}>Registar com IA</AppText>
+              </PressableScale>
+            </TourTarget>
           </Animated.View>
         }
       >
@@ -127,19 +130,21 @@ export default function Nutrition() {
         </Reveal>
 
         <Reveal index={1}>
-          <Card radius={20} style={styles.summary}>
-            <ProgressRing size={108} strokeWidth={10} progress={ring} trackColor={colors.border}>
-              <AppText style={styles.remaining}>{formatThousands(Math.abs(left))}</AppText>
-              <AppText variant="overline" tone="muted" style={styles.remainingLabel}>
-                {left >= 0 ? 'restantes' : 'a mais'}
-              </AppText>
-            </ProgressRing>
-            <View style={styles.macros}>
-              {(Object.keys(macroLabels) as MacroKey[]).map((key, i) => (
-                <MacroBar key={key} label={macroLabels[key]} value={eaten[key]} goal={goal[key]} index={i} />
-              ))}
-            </View>
-          </Card>
+          <TourTarget id="nutrition.summary">
+            <Card radius={20} style={styles.summary}>
+              <ProgressRing size={108} strokeWidth={10} progress={ring} trackColor={colors.border}>
+                <AppText style={styles.remaining}>{formatThousands(Math.abs(left))}</AppText>
+                <AppText variant="overline" tone="muted" style={styles.remainingLabel}>
+                  {left >= 0 ? 'restantes' : 'a mais'}
+                </AppText>
+              </ProgressRing>
+              <View style={styles.macros}>
+                {(Object.keys(macroLabels) as MacroKey[]).map((key, i) => (
+                  <MacroBar key={key} label={macroLabels[key]} value={eaten[key]} goal={goal[key]} index={i} />
+                ))}
+              </View>
+            </Card>
+          </TourTarget>
         </Reveal>
 
         <Reveal index={2}>
