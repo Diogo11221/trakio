@@ -4,18 +4,18 @@ import type * as ThreeModule from 'three';
 
 import { AppText } from '@/components/AppText';
 import type { BodySide, MuscleBodyProps } from '@/components/muscleBody.types';
-import { BODY_GROUPS, type BodyMesh, sculptBody } from '@/components/body3d/sculpt';
+import { BODY_GROUPS, type BodyMesh, muscleShapes, type MuscleShapes, sculptBody } from '@/components/body3d/sculpt';
 import { colors, fonts } from '@/theme/tokens';
 
 type Three = typeof ThreeModule;
 
 let webgl: boolean | undefined;
-/** WebGL is there on every phone browser we target, but fall back to the flat map if it is not. */
+/** WebGL 2 is on every phone browser we target (iOS 15+), but fall back to the flat map if it is not. */
 export function supports3D(): boolean {
   if (webgl === undefined) {
     try {
       const canvas = document.createElement('canvas');
-      webgl = !!(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
+      webgl = !!canvas.getContext('webgl2');
     } catch {
       webgl = false;
     }
@@ -27,55 +27,79 @@ const BACK_GROUPS = new Set(['Costas']);
 /** Untrained muscles: a step lighter than the body so the anatomy still reads. */
 const UNLIT = '#4a515c';
 
-/** The sculpted body as one mesh; a small shader lights each muscle group from per-vertex weights. */
+/** GLSL that finds how far the pixel is inside each group's muscles (1 = on the muscle surface). */
+function coverCode(shapes: MuscleShapes) {
+  return shapes.ranges
+    .map(
+      ([from, to], g) => `float s${g} = 10.0;
+for (int i = ${from}; i < ${to}; i++) {
+  vec3 l = vec3(dot(uMuscle[i * 3].xyz, vObjPos) - uMuscle[i * 3].w,
+                dot(uMuscle[i * 3 + 1].xyz, vObjPos) - uMuscle[i * 3 + 1].w,
+                dot(uMuscle[i * 3 + 2].xyz, vObjPos) - uMuscle[i * 3 + 2].w);
+  s${g} = min(s${g}, length(l));
+}
+float w${g} = ${to > from ? `1.0 - smoothstep(1.2 - max(fwidth(s${g}), 0.008), 1.2 + max(fwidth(s${g}), 0.008), s${g})` : '0.0'};`,
+    )
+    .join('\n');
+}
+
+/** The sculpted body as one mesh; the shader colours each muscle group from its exact shape, per pixel. */
 function buildBody(three: Three, body: BodyMesh) {
   const geometry = new three.BufferGeometry();
   geometry.setAttribute('position', new three.BufferAttribute(body.positions, 3));
   geometry.setAttribute('normal', new three.BufferAttribute(body.normals, 3));
-  geometry.setAttribute('aW1', new three.BufferAttribute(body.w1, 4));
-  geometry.setAttribute('aW2', new three.BufferAttribute(body.w2, 1));
   geometry.setIndex(new three.BufferAttribute(body.indices, 1));
   geometry.computeBoundingSphere();
+
+  const shapes = muscleShapes();
+  const muscleRows: ThreeModule.Vector4[] = [];
+  for (let i = 0; i < shapes.rows.length; i += 4) {
+    muscleRows.push(new three.Vector4(shapes.rows[i], shapes.rows[i + 1], shapes.rows[i + 2], shapes.rows[i + 3]));
+  }
 
   const uniforms = {
     uTint: { value: BODY_GROUPS.map(() => new three.Color(UNLIT)) },
     uGlow: { value: BODY_GROUPS.map(() => 0) },
+    uEdgeGlow: { value: BODY_GROUPS.map(() => 0) },
     uGlowColor: { value: new three.Color(colors.volt) },
     uRim: { value: new three.Color('#93a6c9') },
+    uMuscle: { value: muscleRows },
   };
   const material = new three.MeshStandardMaterial({ color: '#363c45', roughness: 0.5, metalness: 0.1 });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nattribute vec4 aW1;\nattribute float aW2;\nvarying vec4 vW1;\nvarying float vW2;',
-      )
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvW1 = aW1;\nvW2 = aW2;');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vObjPos;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObjPos = position;');
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
-varying vec4 vW1;
-varying float vW2;
+varying vec3 vObjPos;
+uniform vec4 uMuscle[${muscleRows.length}];
 uniform vec3 uTint[5];
 uniform float uGlow[5];
+uniform float uEdgeGlow[5];
 uniform vec3 uGlowColor;
 uniform vec3 uRim;`,
       )
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-float wSum = vW1.x + vW1.y + vW1.z + vW1.w + vW2;
-vec3 tint = uTint[0] * vW1.x + uTint[1] * vW1.y + uTint[2] * vW1.z + uTint[3] * vW1.w + uTint[4] * vW2;
-float glow = uGlow[0] * vW1.x + uGlow[1] * vW1.y + uGlow[2] * vW1.z + uGlow[3] * vW1.w + uGlow[4] * vW2;
-diffuseColor.rgb = mix(diffuseColor.rgb, tint / max(wSum, 1e-4), clamp(wSum, 0.0, 1.0));`,
+${coverCode(shapes)}
+float wSum = w0 + w1 + w2 + w3 + w4;
+float wNorm = max(wSum, 1.0);
+float cover = min(wSum, 1.0);
+vec3 tint = (uTint[0] * w0 + uTint[1] * w1 + uTint[2] * w2 + uTint[3] * w3 + uTint[4] * w4) / max(wSum, 1e-4);
+float glow = (uGlow[0] * w0 + uGlow[1] * w1 + uGlow[2] * w2 + uGlow[3] * w3 + uGlow[4] * w4) / wNorm;
+float edgeGlow = (uEdgeGlow[0] * w0 + uEdgeGlow[1] * w1 + uEdgeGlow[2] * w2 + uEdgeGlow[3] * w3 + uEdgeGlow[4] * w4) / wNorm;
+diffuseColor.rgb = mix(diffuseColor.rgb, tint, cover);`,
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
 float edge = 1.0 - abs(dot(normal, normalize(vViewPosition)));
-totalEmissiveRadiance += uGlowColor * glow + uRim * pow(edge, 3.0) * 0.32;`,
+totalEmissiveRadiance += uGlowColor * (glow + edgeGlow * pow(edge, 2.2)) + uRim * pow(edge, 3.0) * 0.32 * (1.0 - cover);`,
       );
   };
 
@@ -224,14 +248,18 @@ export function MuscleBody3D({ sets, height, selected, onSelect, accessibilityLa
       const unlit = new three.Color(UNLIT);
       const volt = new three.Color(colors.volt);
       const glowBase = BODY_GROUPS.map(() => 0);
+      const edgeBase = BODY_GROUPS.map(() => 0);
       let selectedGroup: string | null = initial.current.selected;
+      // Trained muscles keep their shading: a muted Volt surface with a brighter Volt edge.
       const setVolume = (next: Map<string, number>) => {
         const max = Math.max(0, ...next.values());
         BODY_GROUPS.forEach((group, i) => {
           const ratio = max > 0 ? (next.get(group) ?? 0) / max : 0;
-          uniforms.uTint.value[i].copy(unlit).lerp(volt, ratio > 0 ? 0.2 + 0.7 * ratio ** 1.3 : 0);
-          glowBase[i] = ratio > 0 ? 0.02 + 0.06 * ratio : 0;
+          uniforms.uTint.value[i].copy(unlit).lerp(volt, ratio > 0 ? 0.25 + 0.45 * ratio ** 1.2 : 0);
+          glowBase[i] = ratio > 0 ? 0.015 + 0.05 * ratio : 0;
+          edgeBase[i] = ratio > 0 ? 0.25 + 0.65 * ratio : 0;
           uniforms.uGlow.value[i] = glowBase[i];
+          uniforms.uEdgeGlow.value[i] = edgeBase[i];
         });
       };
       setVolume(initial.current.sets);
@@ -311,7 +339,10 @@ export function MuscleBody3D({ sets, height, selected, onSelect, accessibilityLa
         setVolume,
         setSelected: (group) => {
           selectedGroup = group;
-          BODY_GROUPS.forEach((_, i) => (uniforms.uGlow.value[i] = glowBase[i]));
+          BODY_GROUPS.forEach((_, i) => {
+            uniforms.uGlow.value[i] = glowBase[i];
+            uniforms.uEdgeGlow.value[i] = edgeBase[i];
+          });
         },
         face: (to) => {
           target = nearestTurn(angle, to === 'back' ? Math.PI : 0);
@@ -364,7 +395,8 @@ export function MuscleBody3D({ sets, height, selected, onSelect, accessibilityLa
         const picked = selectedGroup ? BODY_GROUPS.indexOf(selectedGroup as (typeof BODY_GROUPS)[number]) : -1;
         if (picked >= 0) {
           const pulse = 0.5 + 0.5 * Math.sin(now / 260);
-          uniforms.uGlow.value[picked] = glowBase[picked] + 0.1 + 0.2 * pulse;
+          uniforms.uGlow.value[picked] = glowBase[picked] + 0.04 + 0.1 * pulse;
+          uniforms.uEdgeGlow.value[picked] = edgeBase[picked] + 0.4 + 0.5 * pulse;
         }
         ringMaterial.opacity = 0.2 + 0.1 * Math.sin(now / 900);
         renderer.render(scene, camera);

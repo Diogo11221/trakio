@@ -74,7 +74,7 @@ const muscles: Shape[] = [
   { kind: 'e', at: [0.05, 0.78, 0], r: [0.038, 0.11, 0.044], k: MUSCLE_K, group: L },
   { kind: 'e', at: [0.096, 0.72, -0.028], r: [0.06, 0.16, 0.046], k: MUSCLE_K, group: L },
   { kind: 'e', at: [0.093, 0.37, -0.024], r: [0.045, 0.1, 0.04], k: MUSCLE_K, group: L },
-  { kind: 'e', at: [0.099, 0.33, 0.021], r: [0.021, 0.1, 0.021], k: MUSCLE_K, group: L },
+  { kind: 'e', at: [0.099, 0.33, 0.021], r: [0.021, 0.1, 0.021], k: MUSCLE_K },
 ];
 
 /** Both sides of every shape. */
@@ -97,12 +97,23 @@ function mirrored(shapes: Shape[]): Shape[] {
 /** Rotation matrix (rows) for Euler XYZ, inverted so it maps world into the shape's frame. */
 function inverseRotation(turn: Vec3 = [0, 0, 0]): number[] {
   const [x, y, z] = turn;
-  const cx = Math.cos(x), sx = Math.sin(x), cy = Math.cos(y), sy = Math.sin(y), cz = Math.cos(z), sz = Math.sin(z);
+  const cx = Math.cos(x),
+    sx = Math.sin(x),
+    cy = Math.cos(y),
+    sy = Math.sin(y),
+    cz = Math.cos(z),
+    sz = Math.sin(z);
   // R = Rz · Ry · Rx (Three's default XYZ order); its inverse is the transpose.
   const r = [
-    cy * cz, sx * sy * cz - cx * sz, cx * sy * cz + sx * sz,
-    cy * sz, sx * sy * sz + cx * cz, cx * sy * sz - sx * cz,
-    -sy, sx * cy, cx * cy,
+    cy * cz,
+    sx * sy * cz - cx * sz,
+    cx * sy * cz + sx * sz,
+    cy * sz,
+    sx * sy * sz + cx * cz,
+    cx * sy * sz - sx * cz,
+    -sy,
+    sx * cy,
+    cx * cy,
   ];
   return [r[0], r[3], r[6], r[1], r[4], r[7], r[2], r[5], r[8]];
 }
@@ -118,13 +129,25 @@ function compile(s: Shape): Compiled {
   const ab: Vec3 = [s.b[0] - s.a[0], s.b[1] - s.a[1], s.b[2] - s.a[2]];
   const abLen2 = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2;
   const mid: Vec3 = [(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2, (s.a[2] + s.b[2]) / 2];
-  return { kind: 'l', a: s.a, ab, abLen2, ra: s.ra, rb: s.rb, k: s.k, mid, reach: Math.sqrt(abLen2) / 2 + Math.max(s.ra, s.rb) };
+  return {
+    kind: 'l',
+    a: s.a,
+    ab,
+    abLen2,
+    ra: s.ra,
+    rb: s.rb,
+    k: s.k,
+    mid,
+    reach: Math.sqrt(abLen2) / 2 + Math.max(s.ra, s.rb),
+  };
 }
 
 /** Approximate distance to an ellipsoid (Inigo Quilez's bound), and to a tapered capsule. */
 function distance(c: Compiled, x: number, y: number, z: number): number {
   if (c.kind === 'e') {
-    const px = x - c.at[0], py = y - c.at[1], pz = z - c.at[2];
+    const px = x - c.at[0],
+      py = y - c.at[1],
+      pz = z - c.at[2];
     const m = c.m;
     const lx = (m[0] * px + m[1] * py + m[2] * pz) / c.r[0];
     const ly = (m[3] * px + m[4] * py + m[5] * pz) / c.r[1];
@@ -133,10 +156,14 @@ function distance(c: Compiled, x: number, y: number, z: number): number {
     const k1 = Math.sqrt((lx / c.r[0]) ** 2 + (ly / c.r[1]) ** 2 + (lz / c.r[2]) ** 2);
     return k1 === 0 ? -Math.min(...c.r) : (k0 * (k0 - 1)) / k1;
   }
-  const px = x - c.a[0], py = y - c.a[1], pz = z - c.a[2];
+  const px = x - c.a[0],
+    py = y - c.a[1],
+    pz = z - c.a[2];
   let t = (px * c.ab[0] + py * c.ab[1] + pz * c.ab[2]) / c.abLen2;
   t = t < 0 ? 0 : t > 1 ? 1 : t;
-  const dx = px - c.ab[0] * t, dy = py - c.ab[1] * t, dz = pz - c.ab[2] * t;
+  const dx = px - c.ab[0] * t,
+    dy = py - c.ab[1] * t,
+    dz = pz - c.ab[2] * t;
   return Math.sqrt(dx * dx + dy * dy + dz * dz) - (c.ra + (c.rb - c.ra) * t);
 }
 
@@ -219,13 +246,28 @@ export function sculptBody(edgeTable: Uint16Array, triTable: Int8Array): BodyMes
 
   // Corner offsets and, per cube edge, its start corner offset and axis.
   const corner = [
-    [0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0],
-    [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1],
+    [0, 0, 0],
+    [1, 0, 0],
+    [1, 1, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+    [1, 0, 1],
+    [1, 1, 1],
+    [0, 1, 1],
   ];
   const edgeStart: [number, number, number, number][] = [
-    [0, 0, 0, 0], [1, 0, 0, 1], [0, 1, 0, 0], [0, 0, 0, 1],
-    [0, 0, 1, 0], [1, 0, 1, 1], [0, 1, 1, 0], [0, 0, 1, 1],
-    [0, 0, 0, 2], [1, 0, 0, 2], [1, 1, 0, 2], [0, 1, 0, 2],
+    [0, 0, 0, 0],
+    [1, 0, 0, 1],
+    [0, 1, 0, 0],
+    [0, 0, 0, 1],
+    [0, 0, 1, 0],
+    [1, 0, 1, 1],
+    [0, 1, 1, 0],
+    [0, 0, 1, 1],
+    [0, 0, 0, 2],
+    [1, 0, 0, 2],
+    [1, 1, 0, 2],
+    [0, 1, 0, 2],
   ];
 
   const vertexOn = (i: number, j: number, k: number, axis: number) => {
@@ -273,7 +315,11 @@ export function sculptBody(edgeTable: Uint16Array, triTable: Int8Array): BodyMes
         }
         const row = cube * 16;
         for (let t = 0; triTable[row + t] !== -1; t += 3) {
-          indices.push(cubeEdges[triTable[row + t]], cubeEdges[triTable[row + t + 2]], cubeEdges[triTable[row + t + 1]]);
+          indices.push(
+            cubeEdges[triTable[row + t]],
+            cubeEdges[triTable[row + t + 2]],
+            cubeEdges[triTable[row + t + 1]],
+          );
         }
       }
     }
@@ -286,14 +332,18 @@ export function sculptBody(edgeTable: Uint16Array, triTable: Int8Array): BodyMes
   const weights = [0, 0, 0, 0, 0];
   for (let v = 0; v < count; v++) {
     weights.fill(0);
-    const x = positions[v * 3], y = positions[v * 3 + 1], z = positions[v * 3 + 2];
+    const x = positions[v * 3],
+      y = positions[v * 3 + 1],
+      z = positions[v * 3 + 2];
     for (const s of groupShapes) {
       if (s.kind !== 'e' || s.group === undefined) continue;
-      const dx = x - s.at[0], dy = y - s.at[1], dz = z - s.at[2];
+      const dx = x - s.at[0],
+        dy = y - s.at[1],
+        dz = z - s.at[2];
       if (dx * dx + dy * dy + dz * dz > (s.reach + 0.03) ** 2) continue;
       const d = distance(s, x, y, z);
-      // Full colour on the muscle, fading out over ~1.5 cm into the body around it.
-      const t = Math.min(1, Math.max(0, (d - 0.002) / 0.016));
+      // Full colour on the muscle, fading out over ~3 cm into the body around it.
+      const t = Math.min(1, Math.max(0, (d + 0.002) / 0.03));
       const w = 1 - t * t * (3 - 2 * t);
       if (w > weights[s.group]) weights[s.group] = w;
     }
@@ -306,6 +356,33 @@ export function sculptBody(edgeTable: Uint16Array, triTable: Int8Array): BodyMes
     w2[v] = weights[4] * scale;
   }
 
+  // Blur the weights over neighbouring vertices so colour edges are soft, not stepped by the grid.
+  const neighbours = new Float32Array(count * 5);
+  const degree = new Float32Array(count);
+  for (let pass = 0; pass < 3; pass++) {
+    neighbours.fill(0);
+    degree.fill(0);
+    for (let f = 0; f < indices.length; f += 3) {
+      for (let e = 0; e < 3; e++) {
+        const a = indices[f + e];
+        const b = indices[f + ((e + 1) % 3)];
+        for (let g = 0; g < 4; g++) {
+          neighbours[a * 5 + g] += w1[b * 4 + g];
+          neighbours[b * 5 + g] += w1[a * 4 + g];
+        }
+        neighbours[a * 5 + 4] += w2[b];
+        neighbours[b * 5 + 4] += w2[a];
+        degree[a]++;
+        degree[b]++;
+      }
+    }
+    for (let v = 0; v < count; v++) {
+      if (degree[v] === 0) continue;
+      for (let g = 0; g < 4; g++) w1[v * 4 + g] = 0.5 * w1[v * 4 + g] + (0.5 * neighbours[v * 5 + g]) / degree[v];
+      w2[v] = 0.5 * w2[v] + (0.5 * neighbours[v * 5 + 4]) / degree[v];
+    }
+  }
+
   cached = {
     positions: new Float32Array(positions),
     normals: new Float32Array(normals),
@@ -314,4 +391,34 @@ export function sculptBody(edgeTable: Uint16Array, triTable: Int8Array): BodyMes
     indices: new Uint32Array(indices),
   };
   return cached;
+}
+
+export type MuscleShapes = {
+  /** Three rows per ellipsoid: (row of rotation ÷ radius, row · centre), so local = row.xyz · p − row.w. */
+  rows: Float32Array;
+  /** [first, end) ellipsoid range for each group, in BODY_GROUPS order. */
+  ranges: [number, number][];
+};
+
+/** The muscle ellipsoids grouped by muscle group, for the shader to colour each pixel exactly. */
+export function muscleShapes(): MuscleShapes {
+  const all = mirrored(muscles)
+    .map(compile)
+    .filter((s): s is Extract<Compiled, { kind: 'e' }> => s.kind === 'e' && s.group !== undefined);
+  const rows: number[] = [];
+  const ranges: [number, number][] = [];
+  for (let g = 0; g < BODY_GROUPS.length; g++) {
+    const start = rows.length / 12;
+    for (const s of all) {
+      if (s.group !== g) continue;
+      for (let r = 0; r < 3; r++) {
+        const x = s.m[r * 3] / s.r[r],
+          y = s.m[r * 3 + 1] / s.r[r],
+          z = s.m[r * 3 + 2] / s.r[r];
+        rows.push(x, y, z, x * s.at[0] + y * s.at[1] + z * s.at[2]);
+      }
+    }
+    ranges.push([start, rows.length / 12]);
+  }
+  return { rows: new Float32Array(rows), ranges };
 }
