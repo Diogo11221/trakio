@@ -10,6 +10,7 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { IntroOverlay } from '@/components/IntroOverlay';
+import { UpdatePrompt } from '@/components/UpdatePrompt';
 import { AlertHost } from '@/lib/alert';
 import { IosWebAppInsets } from '@/lib/iosWebApp';
 import { WorkoutProvider } from '@/features/workout/store';
@@ -87,6 +88,7 @@ export default function RootLayout() {
                           <Stack.Screen name="pt" options={{ animation: 'fade', gestureEnabled: false }} />
                         </Stack>
                         <IntroOverlay />
+                        <UpdatePrompt />
                         <AlertHost />
                       </WorkoutProvider>
                     </WeightProvider>

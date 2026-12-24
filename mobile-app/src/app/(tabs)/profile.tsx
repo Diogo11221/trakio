@@ -17,6 +17,9 @@ import { useWorkout } from '@/features/workout/store';
 import { ManageSubscriptionSheet } from '@/features/profile/ManageSubscriptionSheet';
 import { experienceLabel } from '@/features/auth/types';
 import { goalLabel } from '@/features/tools/data';
+import { currentRelease } from '@/features/updates/release';
+import { updatesSupported } from '@/features/updates/updates';
+import { useCheckUpdates } from '@/features/updates/useCheckUpdates';
 import { useAuth, useClientProfile } from '@/state/auth';
 import { useSettings } from '@/state/settings';
 import { colors, fonts } from '@/theme/tokens';
@@ -28,6 +31,7 @@ export default function Profile() {
   const [sheet, setSheet] = useState<'premium' | 'manage' | null>(null);
   const { reset } = useWorkout();
   const { account, signOut: endSession, deleteAccount } = useAuth();
+  const { checking, check: checkUpdates } = useCheckUpdates();
   const profile = useClientProfile();
   const coached = profile.coached;
   const kg = (v: number) => `${String(v).replace('.', ',')} kg`;
@@ -149,6 +153,13 @@ export default function Profile() {
         <Reveal index={8}>
           <Card radius={16}>
             <SettingRow label="Calculadoras" value="Massa corporal, calorias…" onPress={() => router.push('/tools')} />
+            {updatesSupported ? (
+              <SettingRow
+                label="Verificar atualizações"
+                value={checking ? 'A procurar…' : `Versão ${currentRelease.version}`}
+                onPress={checkUpdates}
+              />
+            ) : null}
             <SettingRow
               label="Ver tutorial"
               value="Como usar a app"
