@@ -1,8 +1,10 @@
-import { StyleSheet, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Ellipse, G, Path, Rect } from 'react-native-svg';
 
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
+import { MuscleBody3D, supports3D } from '@/components/MuscleBody3D';
 import { colors, fonts } from '@/theme/tokens';
 
 export type MuscleTag = { label: string; sets: string; hot: boolean };
@@ -96,11 +98,16 @@ function Figure({ parts, sets, max, height }: { parts: Part[]; sets: Map<string,
   );
 }
 
-/** Weekly volume on a front and back body map: the more sets a muscle group got, the brighter it is. */
+/**
+ * Weekly volume on the body: the more sets a muscle group got, the brighter it is.
+ * In the browser it is a 3D body you can turn and tap; elsewhere a flat front and back map.
+ */
 export function MuscleMap({ title, note, height = 230, muscles = [], accessibilityLabel }: MuscleMapProps) {
-  const sets = new Map(muscles.map((m) => [m.label, Number(m.sets) || 0]));
+  const sets = useMemo(() => new Map(muscles.map((m) => [m.label, Number(m.sets) || 0])), [muscles]);
   const max = Math.max(0, ...sets.values());
-  const tags = muscles.slice(0, 3);
+  const [threeD] = useState(supports3D);
+  const [selected, setSelected] = useState<string | null>(null);
+  const tags = threeD ? muscles : muscles.slice(0, 3);
 
   return (
     <View style={styles.map}>
@@ -110,29 +117,50 @@ export function MuscleMap({ title, note, height = 230, muscles = [], accessibili
           {note}
         </AppText>
       </View>
-      <View style={styles.figures} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
-        <View style={styles.figure}>
-          <Figure parts={front} sets={sets} max={max} height={height} />
-          <AppText variant="caption" tone="muted">
-            Frente
-          </AppText>
+      {threeD ? (
+        <MuscleBody3D
+          sets={sets}
+          height={Math.round(height * 1.5)}
+          selected={selected}
+          onSelect={setSelected}
+          accessibilityLabel={accessibilityLabel}
+        />
+      ) : (
+        <View style={styles.figures} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
+          <View style={styles.figure}>
+            <Figure parts={front} sets={sets} max={max} height={height} />
+            <AppText variant="caption" tone="muted">
+              Frente
+            </AppText>
+          </View>
+          <View style={styles.figure}>
+            <Figure parts={back} sets={sets} max={max} height={height} />
+            <AppText variant="caption" tone="muted">
+              Costas
+            </AppText>
+          </View>
         </View>
-        <View style={styles.figure}>
-          <Figure parts={back} sets={sets} max={max} height={height} />
-          <AppText variant="caption" tone="muted">
-            Costas
-          </AppText>
-        </View>
-      </View>
+      )}
       {tags.length > 0 ? (
         <View style={styles.muscles}>
-          {tags.map((m) => (
-            <View key={m.label} style={styles.muscle}>
-              {m.hot ? <Icon name="dotVolt" size={6} /> : null}
-              <AppText style={[styles.muscleLabel, !m.hot && { color: colors.textMuted }]}>{m.label}</AppText>
-              <AppText style={[styles.muscleSets, !m.hot && { color: colors.textMuted }]}>{m.sets} séries</AppText>
-            </View>
-          ))}
+          {tags.map((m) => {
+            const on = selected === m.label;
+            const dim = !m.hot && !on && { color: colors.textMuted };
+            return (
+              <Pressable
+                key={m.label}
+                disabled={!threeD}
+                onPress={() => setSelected(on ? null : m.label)}
+                style={[styles.muscle, on && styles.muscleOn]}
+                accessibilityRole={threeD ? 'button' : undefined}
+                accessibilityState={threeD ? { selected: on } : undefined}
+              >
+                {m.hot ? <Icon name="dotVolt" size={6} /> : null}
+                <AppText style={[styles.muscleLabel, dim]}>{m.label}</AppText>
+                <AppText style={[styles.muscleSets, dim]}>{m.sets} séries</AppText>
+              </Pressable>
+            );
+          })}
         </View>
       ) : null}
     </View>
@@ -175,6 +203,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
+  muscleOn: { borderColor: colors.voltBorder, backgroundColor: 'rgba(212,255,0,0.08)' },
   muscleLabel: { fontFamily: fonts.uiMedium, fontSize: 12, color: colors.text },
   muscleSets: { fontFamily: fonts.mono, fontSize: 11, color: colors.text },
 });
