@@ -1,8 +1,8 @@
 {
-  "version": "1.2.3",
+  "version": "1.2.4",
   "date": "2026-12-25",
   "notes": [
-    "Mapa do corpo redesenhado no Progresso: desenho anatómico de frente e costas, com cada músculo no sítio certo",
-    "Os músculos que treinaste acendem mais quanto mais séries fizeste; toca num grupo para o destacar"
+    "O corpo do Progresso agora roda: arrasta para os lados para o virar entre frente e costas",
+    "Também podes virá-lo nos botões Frente e Costas"
   ]
 }

@@ -1,9 +1,22 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Body, { type ExtendedBodyPart, type Slug } from 'react-native-body-highlighter';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { AppText } from '@/components/AppText';
-import { colors, fonts } from '@/theme/tokens';
+import { SegmentedControl } from '@/components/SegmentedControl';
+import { haptics } from '@/lib/haptics';
+import { colors, fonts, springs } from '@/theme/tokens';
 
 export type MuscleTag = { label: string; sets: string; hot: boolean };
 
@@ -43,15 +56,133 @@ const frameFill = '#20242B';
 
 const volt = (alpha: number) => `rgba(212, 255, 0, ${alpha.toFixed(2)})`;
 
+type Side = 'front' | 'back';
+const SIDES = [
+  { value: 'front', label: 'Frente' },
+  { value: 'back', label: 'Costas' },
+] as const;
+
+/** Degrees turned per point dragged. */
+const TURN = 0.6;
+
+/** Which side faces the viewer at this angle. */
+function facing(angle: number): Side {
+  'worklet';
+  const r = ((angle % 360) + 360) % 360;
+  return r < 90 || r > 270 ? 'front' : 'back';
+}
+
+/**
+ * The body on a turntable: drag sideways to spin it round, let go and it settles
+ * facing front or back. Both drawings sit back to back, like a card.
+ */
+function Turntable({
+  front,
+  back,
+  height,
+  side,
+  onSide,
+}: {
+  front: ReactNode;
+  back: ReactNode;
+  height: number;
+  side: Side;
+  onSide: (side: Side) => void;
+}) {
+  const angle = useSharedValue(0);
+  const start = useSharedValue(0);
+  /** Where the body is heading, so a switch mid-spin doesn't turn it twice. */
+  const goal = useSharedValue(0);
+  const reduced = useReducedMotion();
+
+  // A small turn on first show, so it reads as something you can spin.
+  useEffect(() => {
+    if (reduced) return;
+    angle.set(withDelay(900, withSequence(withTiming(-34, { duration: 520 }), withSpring(0, springs.gentle))));
+  }, [angle, reduced]);
+
+  // The Frente / Costas switch turns it the short way round.
+  useEffect(() => {
+    const g = goal.get();
+    if (facing(g) === side) return;
+    goal.set(g + 180);
+    angle.set(withSpring(g + 180, springs.gentle));
+  }, [side, angle, goal]);
+
+  const settle = (next: Side) => {
+    if (next !== side) haptics.tap();
+    onSide(next);
+  };
+
+  const pan = usePanGesture({
+    // In the browser, leave vertical swipes to the page so it still scrolls over the
+    // body. The web handler reads this; it isn't in the public config type.
+    // @ts-expect-error internal web-only option
+    touchAction: 'pan-y',
+    activeOffsetX: [-8, 8],
+    failOffsetY: [-12, 12],
+    onActivate: () => {
+      'worklet';
+      start.set(angle.get());
+    },
+    onUpdate: (e) => {
+      'worklet';
+      angle.set(start.get() + e.translationX * TURN);
+    },
+    onDeactivate: (e) => {
+      'worklet';
+      const target = Math.round((angle.get() + e.velocityX * TURN * 0.18) / 180) * 180;
+      goal.set(target);
+      angle.set(withSpring(target, springs.gentle));
+      scheduleOnRN(settle, facing(target));
+    },
+  });
+
+  // Both drawings sit back to back; the one facing away is hidden.
+  const frontStyle = useAnimatedStyle(() => {
+    const a = angle.get();
+    // Darker as it turns edge-on, like light falling across it.
+    const light = Math.abs(Math.cos((a * Math.PI) / 180));
+    return {
+      opacity: facing(a) === 'front' ? 0.35 + 0.65 * light : 0,
+      transform: [{ perspective: 900 }, { rotateY: `${a}deg` }],
+    };
+  });
+  const backStyle = useAnimatedStyle(() => {
+    const a = angle.get();
+    const light = Math.abs(Math.cos((a * Math.PI) / 180));
+    return {
+      opacity: facing(a) === 'back' ? 0.35 + 0.65 * light : 0,
+      transform: [{ perspective: 900 }, { rotateY: `${a + 180}deg` }],
+    };
+  });
+
+  const width = height / 2;
+  return (
+    <GestureDetector gesture={pan}>
+      <View style={{ width: width * 1.6, height, alignItems: 'center' }}>
+        <View style={[styles.floor, { width: width * 0.9, top: height * 0.9 }]} />
+        <Animated.View style={[styles.face, { width, height }, frontStyle]} pointerEvents={side === 'front' ? 'auto' : 'none'}>
+          {front}
+        </Animated.View>
+        <Animated.View style={[styles.face, { width, height }, backStyle]} pointerEvents={side === 'back' ? 'auto' : 'none'}>
+          {back}
+        </Animated.View>
+      </View>
+    </GestureDetector>
+  );
+}
+
 /**
  * Weekly volume on the body: an anatomical front and back drawing, brighter the
- * more sets a group got, and the groups listed with their sets. Tapping a group (on the body
- * or in the list) singles it out.
+ * more sets a group got, on a turntable you can spin; the groups listed with their
+ * sets underneath. Tapping a group (on the body or in the list) singles it out.
  */
-export function MuscleMap({ title, note, height = 320, muscles = [], accessibilityLabel }: MuscleMapProps) {
+export function MuscleMap({ title, note, height = 380, muscles = [], accessibilityLabel }: MuscleMapProps) {
   const sets = useMemo(() => new Map(muscles.map((m) => [m.label, Number(m.sets) || 0])), [muscles]);
   const max = Math.max(0, ...sets.values());
   const [selected, setSelected] = useState<string | null>(null);
+  const [side, setSide] = useState<Side>('front');
   const picked = selected && sets.get(selected) ? selected : null;
 
   const fillFor = (group: Group) => {
@@ -93,18 +224,13 @@ export function MuscleMap({ title, note, height = 320, muscles = [], accessibili
       </View>
 
       <View style={styles.figures} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
-        <View style={styles.figure}>
-          {body('front')}
-          <AppText variant="caption" tone="muted" style={{ marginTop: -Math.round(height * 0.055) }}>
-            Frente
-          </AppText>
-        </View>
-        <View style={styles.figure}>
-          {body('back')}
-          <AppText variant="caption" tone="muted" style={{ marginTop: -Math.round(height * 0.055) }}>
-            Costas
-          </AppText>
-        </View>
+        <Turntable front={body('front')} back={body('back')} height={height} side={side} onSide={setSide} />
+      </View>
+      <View style={styles.controls}>
+        <SegmentedControl options={SIDES} value={side} onChange={setSide} size="sm" />
+        <AppText variant="caption" tone="muted">
+          Arrasta para rodar
+        </AppText>
       </View>
 
       {muscles.length > 0 ? (
@@ -160,14 +286,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   title: { fontFamily: fonts.uiSemiBold, fontSize: 15, color: colors.text },
-  figures: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 4,
-    paddingTop: 12,
-    paddingBottom: 14,
+  figures: { alignItems: 'center', paddingTop: 10 },
+  face: { position: 'absolute', top: 0, backfaceVisibility: 'hidden' },
+  floor: {
+    position: 'absolute',
+    height: 18,
+    borderRadius: 999,
+    backgroundColor: 'rgba(212, 255, 0, 0.05)',
+    borderWidth: 1,
+    borderColor: 'rgba(212, 255, 0, 0.08)',
+    transform: [{ scaleY: 0.6 }],
   },
-  figure: { alignItems: 'center' },
+  controls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: 4,
+    paddingBottom: 10,
+  },
   list: { paddingHorizontal: 10, paddingBottom: 12, gap: 2 },
   row: {
     flexDirection: 'row',
