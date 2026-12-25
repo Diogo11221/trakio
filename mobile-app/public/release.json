@@ -1,8 +1,7 @@
 {
-  "version": "1.2.4",
+  "version": "1.2.5",
   "date": "2026-12-25",
   "notes": [
-    "O corpo do Progresso agora roda: arrasta para os lados para o virar entre frente e costas",
-    "Também podes virá-lo nos botões Frente e Costas"
+    "O corpo do Progresso voltou a mostrar a frente e as costas lado a lado, sem rodar"
   ]
 }
