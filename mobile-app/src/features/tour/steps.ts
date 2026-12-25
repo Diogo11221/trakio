@@ -53,7 +53,7 @@ export const tourSteps: Record<TourRole, TourStep[]> = {
       target: 'progress.streak',
       route: '/progress',
       title: 'O teu progresso',
-      text: 'Ofensiva, ranking com os colegas do teu PT, recordes, peso e o corpo 3D com os músculos que treinaste esta semana.',
+      text: 'Ofensiva, ranking com os colegas do teu PT, recordes, peso e o mapa do corpo com os músculos que treinaste esta semana.',
     },
     {
       target: 'profile.pt',

@@ -59,9 +59,9 @@ const clientSlides: Slide[] = [
   },
   {
     title: 'Vê a tua evolução',
-    text: 'Em Progresso tens a ofensiva de semanas seguidas, o ranking com os colegas do teu PT e o corpo 3D com os músculos que treinaste.',
+    text: 'Em Progresso tens a ofensiva de semanas seguidas, o ranking com os colegas do teu PT e o mapa do corpo com os músculos que treinaste.',
     art: { icon: 'flame' },
-    chips: ['Ranking', 'Corpo 3D', 'Recordes'],
+    chips: ['Ranking', 'Músculos', 'Recordes'],
   },
   {
     title: 'Treina com um PT',

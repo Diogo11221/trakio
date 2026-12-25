@@ -3,8 +3,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Ellipse, G, Path, Rect } from 'react-native-svg';
 
 import { AppText } from '@/components/AppText';
-import { Icon } from '@/components/Icon';
-import { MuscleBody3D, supports3D } from '@/components/MuscleBody3D';
 import { colors, fonts } from '@/theme/tokens';
 
 export type MuscleTag = { label: string; sets: string; hot: boolean };
@@ -23,91 +21,123 @@ type MuscleMapProps = {
   accessibilityLabel: string;
 };
 
+const card = colors.viewport3d;
 /** Muscles nobody trained this week. */
-const unlit = colors.placeholder;
+const unlit = '#262A31';
+/** Head, hands, knees, abs: never lit, a touch darker so the groups read first. */
+const frame = '#1D2026';
 
-/* One half of each figure, drawn on a 100 × 210 canvas and mirrored for the other half. */
-type Part = { group: Group | null; d?: string; ellipse?: [number, number, number, number]; rect?: [number, number, number, number] };
+/*
+ * One half of each figure on a 120 × 252 canvas, mirrored for the other half.
+ * Shapes are separated by thin gaps (a stroke in the card colour), the usual
+ * look of a flat muscle map.
+ */
+type Part = {
+  group: Group | null;
+  d?: string;
+  ellipse?: [number, number, number, number];
+  rect?: [number, number, number, number];
+};
 
-const arms: Part[] = [
-  { group: 'Braços', d: 'M23.2 80.5 C21 88 20 96 20.4 104 L26.8 104 C28.8 96 30.6 88 31.6 80.5 Z' },
-  { group: null, ellipse: [23.6, 109.4, 3.4, 5] },
+const arm: Part[] = [
+  { group: 'Braços', d: 'M27.6 70 C23.8 76 22.8 85 23.8 93 C26.6 96.4 31.4 96.4 33.8 93 C35.4 85 34.8 77 32.6 70 Z' },
+  { group: 'Braços', d: 'M24 97.5 C21.5 105 20.5 114 21 122 L27.6 122 C29.6 114 31.6 105 32.6 97.5 C30 100 26.5 100 24 97.5 Z' },
+  { group: null, ellipse: [24.2, 128.5, 3.6, 5.4] },
 ];
 
 const front: Part[] = [
-  { group: 'Ombros', d: 'M37 32.5 C30 32.5 25.5 37.5 25.2 45 C25 50 26.6 54 28.6 56.5 C30.5 50 33.8 44 40.5 39.5 C40.6 35.8 39.5 33.4 37 32.5 Z' },
-  { group: 'Peito', d: 'M49 36 L41.5 36 C36 38.5 32.6 43.5 31.6 50 C33.6 56 40.5 58.5 49 56.5 Z' },
-  { group: 'Braços', d: 'M27.5 57 C23.6 62 22.4 70.5 23.4 78 C25.8 80.2 29.6 80.2 31.8 78 C33.4 70 33 62 31 56 Z' },
-  ...arms,
-  { group: null, rect: [41.6, 58.6, 7.4, 9.4] },
-  { group: null, rect: [41.6, 69.4, 7.4, 9.4] },
-  { group: null, rect: [41.6, 80.2, 7.4, 10] },
-  { group: null, d: 'M40.6 57.5 C36.4 64 35.4 76 36.2 88 C37.6 91 39 92.6 41 93.4 Z' },
-  { group: 'Pernas', d: 'M48.6 97 C41.6 95.6 35.6 99.6 34 108 C32.8 122 34 136 37.4 146.4 C40.8 148.8 45.2 148.8 47.6 146.4 C49.6 134 49.6 112 48.6 97 Z' },
-  { group: null, ellipse: [42.6, 151.5, 4, 3] },
-  { group: 'Pernas', d: 'M36.8 156 C34.4 168 35.2 182 37.6 194.4 L44.8 194.4 C46.8 182 47 168 45.8 156 Z' },
-  { group: null, ellipse: [41.4, 199.5, 4.6, 3] },
+  { group: 'Ombros', d: 'M40.5 46 C32 45 26 50.5 25.6 58 C25.4 62.6 26.6 66.4 28.4 69 C30.8 62 34.8 56.4 41.6 52.4 Z' },
+  { group: 'Peito', d: 'M58.6 48 L43 48 C37 51 33.4 56.6 33 63.4 C35.6 70.4 45.4 73.4 58.6 70.6 Z' },
+  ...arm,
+  { group: null, rect: [50.6, 74.4, 8, 10.4] },
+  { group: null, rect: [50.6, 86.6, 8, 10.4] },
+  { group: null, rect: [50.6, 98.8, 8, 10.4] },
+  { group: null, d: 'M50.6 111 L58.6 111 L58.6 123 C55 122.6 52.4 120.4 50.6 117 Z' },
+  { group: null, d: 'M48.8 74.4 C43 76.4 39.6 84 39.2 95.4 C39.4 105.4 42.6 113.6 48.8 119.4 Z' },
+  { group: 'Pernas', d: 'M58.4 128 C50.6 124 41.6 126.6 38.6 136.6 C36 151.6 37 169.6 41 182.6 C44.6 186 50.4 186 53.4 182.6 C56.4 168 58.4 146 58.4 128 Z' },
+  { group: null, ellipse: [47.2, 190.4, 5, 3.6] },
+  { group: 'Pernas', d: 'M41 196.4 C38.4 210 38.8 226 41.4 239.6 L50 239.6 C52.2 226 52.8 210 51.8 196.4 C48.2 198.8 44.4 198.8 41 196.4 Z' },
+  { group: null, ellipse: [45.8, 245.6, 5.6, 3.4] },
 ];
 
 const back: Part[] = [
-  { group: 'Costas', d: 'M49 27.5 L42 32.5 L37.5 33.5 L44.5 40 L49 52 Z' },
-  { group: 'Ombros', d: 'M36.5 34.5 C30 34 25.5 38.5 25.2 45 C25 50 26.6 54 28.6 56.5 C30.5 50.5 33.6 45.5 38.8 42 Z' },
-  { group: 'Costas', d: 'M49 54 L44 41.5 L39.4 42.4 C33.8 47.5 32.6 56 35 66.4 C38.8 74.4 44.2 80 49 82.4 Z' },
-  { group: 'Costas', d: 'M49 84 L43.4 81 L41.6 92.6 L49 94.4 Z' },
-  { group: 'Braços', d: 'M27.5 57 C23.6 62 22.4 70.5 23.4 78 C25.8 80.2 29.6 80.2 31.8 78 C33.4 70 33 62 31 56 Z' },
-  ...arms,
-  { group: 'Pernas', d: 'M49 96 C41.4 95 35.4 98.4 34.4 106 C34.2 113.4 39.8 119 49 118 Z' },
-  { group: 'Pernas', d: 'M48.4 120 C42 120.4 36.6 122.8 35.6 128.8 C35.4 136.4 37.4 142.4 39.8 146.8 C43 148 46.2 147 47.6 144.8 C48.8 136.4 49.2 128.4 48.4 120 Z' },
-  { group: 'Pernas', d: 'M37 154 C33.8 162 34.4 172.4 37.6 181 C40 184.4 44.4 184.4 45.8 181 C47.6 172.4 47.4 162 44.8 154 Z' },
-  { group: null, d: 'M39.4 184 L44.2 184 L44.6 194 L39 194 Z' },
-  { group: null, ellipse: [41.6, 199.5, 4.4, 3] },
+  { group: 'Costas', d: 'M58.6 34 L53.4 40.2 L41.4 45.6 C46.4 49 50.2 54 52.8 60 L58.6 77 Z' },
+  { group: 'Ombros', d: 'M38.6 47 C31 46.6 26 51.4 25.6 58.4 C25.4 63 26.6 66.6 28.4 69.4 C30.8 62.6 34.4 57.4 40.8 53.6 Z' },
+  { group: 'Costas', d: 'M50.6 62 C47 58.4 43 57 39.6 57.6 C36.6 64.6 36 75.6 38.4 86.6 C41.2 96.4 45.6 103.4 51 109 C53.2 103 54.6 96.4 55 90 C54.2 80 53 70 50.6 62 Z' },
+  { group: 'Costas', d: 'M58.6 81 C57.6 92 56.4 102 54 112.6 L58.6 117.6 Z' },
+  ...arm,
+  { group: 'Pernas', d: 'M58.6 122.4 C50 120.4 41.2 123.4 39.2 133.4 C38.6 142.4 45 148.4 58.6 147.4 Z' },
+  { group: 'Pernas', d: 'M57.6 150.6 C50 150 42 152.4 39.6 159.4 C38.6 168.4 40 178.4 42.6 185.4 C46 188 51 187.6 53 184.4 C56 174.4 57.6 162.4 57.6 150.6 Z' },
+  { group: 'Pernas', d: 'M40.6 193.6 C37.2 202.4 37.6 215.4 41.2 225.4 C44.2 229.8 50 229.8 52 225.4 C54.6 215.4 54.2 202.4 51.2 193.6 C47.6 191.6 44.2 191.6 40.6 193.6 Z' },
+  { group: null, d: 'M43.2 231.4 L49.6 231.4 L50 240 L42.6 240 Z' },
+  { group: null, ellipse: [46, 245.6, 5.4, 3.4] },
 ];
 
-function partShape(part: Part, fill: string, key: string) {
-  const stroke = { stroke: colors.viewport3d, strokeWidth: 0.8, strokeLinejoin: 'round' as const };
+function shape(part: Part, fill: string, key: string) {
+  const gap = { stroke: card, strokeWidth: 1.6, strokeLinejoin: 'round' as const };
   if (part.ellipse) {
     const [cx, cy, rx, ry] = part.ellipse;
-    return <Ellipse key={key} cx={cx} cy={cy} rx={rx} ry={ry} fill={fill} {...stroke} />;
+    return <Ellipse key={key} cx={cx} cy={cy} rx={rx} ry={ry} fill={fill} {...gap} />;
   }
   if (part.rect) {
     const [x, y, width, height] = part.rect;
-    return <Rect key={key} x={x} y={y} width={width} height={height} rx={2.4} fill={fill} {...stroke} />;
+    return <Rect key={key} x={x} y={y} width={width} height={height} rx={2.8} fill={fill} {...gap} />;
   }
-  return <Path key={key} d={part.d} fill={fill} {...stroke} />;
+  return <Path key={key} d={part.d} fill={fill} {...gap} />;
 }
 
 /** Front or back figure, each muscle group lit in Volt by how many sets it got. */
-function Figure({ parts, sets, max, height }: { parts: Part[]; sets: Map<string, number>; max: number; height: number }) {
-  const fillFor = (group: Group | null) => {
-    const count = group ? (sets.get(group) ?? 0) : 0;
-    if (count === 0 || max === 0) return unlit;
-    return `rgba(212, 255, 0, ${(0.35 + 0.65 * (count / max)).toFixed(2)})`;
-  };
-  const half = parts.map((part, i) => partShape(part, fillFor(part.group), `p${i}`));
+function Figure({
+  parts,
+  fillFor,
+  height,
+  onPick,
+}: {
+  parts: Part[];
+  fillFor: (group: Group | null) => string;
+  height: number;
+  onPick: (group: Group) => void;
+}) {
+  const half = parts.map((part, i) => {
+    const group = part.group;
+    if (!group) return shape(part, frame, `p${i}`);
+    return (
+      <G key={`p${i}`} onPress={() => onPick(group)}>
+        {shape(part, fillFor(group), `s${i}`)}
+      </G>
+    );
+  });
   return (
-    <Svg width={height * (100 / 210)} height={height} viewBox="0 0 100 210">
-      <Ellipse cx={50} cy={14} rx={9} ry={11} fill={unlit} />
-      <Rect x={45} y={23} width={10} height={6} rx={2} fill={unlit} />
+    <Svg width={height * (120 / 252)} height={height} viewBox="0 0 120 252">
+      <Ellipse cx={60} cy={19} rx={11} ry={13.6} fill={frame} />
+      <Rect x={54.4} y={31} width={11.2} height={8} rx={3} fill={frame} />
       <G>{half}</G>
-      <G transform="translate(100 0) scale(-1 1)">{half}</G>
-      <Path
-        d="M41 92.5 C44 95 47 96 50 96 C53 96 56 95 59 92.5 L59 97 C56 99 53 100 50 100 C47 100 44 99 41 97 Z"
-        fill={unlit}
-      />
+      <G transform="translate(120 0) scale(-1 1)">{half}</G>
     </Svg>
   );
 }
 
+const volt = (alpha: number) => `rgba(212, 255, 0, ${alpha.toFixed(2)})`;
+
 /**
- * Weekly volume on the body: the more sets a muscle group got, the brighter it is.
- * In the browser it is a 3D body you can turn and tap; elsewhere a flat front and back map.
+ * Weekly volume on the body: a flat front and back map, brighter the more sets a
+ * group got, and the groups listed with their sets. Tapping a group (on the body
+ * or in the list) singles it out.
  */
-export function MuscleMap({ title, note, height = 230, muscles = [], accessibilityLabel }: MuscleMapProps) {
+export function MuscleMap({ title, note, height = 250, muscles = [], accessibilityLabel }: MuscleMapProps) {
   const sets = useMemo(() => new Map(muscles.map((m) => [m.label, Number(m.sets) || 0])), [muscles]);
   const max = Math.max(0, ...sets.values());
-  const [threeD] = useState(supports3D);
   const [selected, setSelected] = useState<string | null>(null);
-  const tags = threeD ? muscles : muscles.slice(0, 3);
+  const picked = selected && sets.get(selected) ? selected : null;
+
+  const fillFor = (group: Group | null) => {
+    const count = group ? (sets.get(group) ?? 0) : 0;
+    if (count === 0 || max === 0) return unlit;
+    const alpha = 0.3 + 0.7 * (count / max);
+    if (!picked) return volt(alpha);
+    return group === picked ? volt(1) : volt(alpha * 0.28);
+  };
+  const pick = (group: string) => setSelected((current) => (current === group || !sets.get(group) ? null : group));
 
   return (
     <View style={styles.map}>
@@ -117,47 +147,50 @@ export function MuscleMap({ title, note, height = 230, muscles = [], accessibili
           {note}
         </AppText>
       </View>
-      {threeD ? (
-        <MuscleBody3D
-          sets={sets}
-          height={Math.round(height * 1.5)}
-          selected={selected}
-          onSelect={setSelected}
-          accessibilityLabel={accessibilityLabel}
-        />
-      ) : (
-        <View style={styles.figures} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
-          <View style={styles.figure}>
-            <Figure parts={front} sets={sets} max={max} height={height} />
-            <AppText variant="caption" tone="muted">
-              Frente
-            </AppText>
-          </View>
-          <View style={styles.figure}>
-            <Figure parts={back} sets={sets} max={max} height={height} />
-            <AppText variant="caption" tone="muted">
-              Costas
-            </AppText>
-          </View>
+
+      <View style={styles.figures} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
+        <View style={styles.figure}>
+          <Figure parts={front} fillFor={fillFor} height={height} onPick={pick} />
+          <AppText variant="caption" tone="muted">
+            Frente
+          </AppText>
         </View>
-      )}
-      {tags.length > 0 ? (
-        <View style={styles.muscles}>
-          {tags.map((m) => {
-            const on = selected === m.label;
-            const dim = !m.hot && !on && { color: colors.textMuted };
+        <View style={styles.figure}>
+          <Figure parts={back} fillFor={fillFor} height={height} onPick={pick} />
+          <AppText variant="caption" tone="muted">
+            Costas
+          </AppText>
+        </View>
+      </View>
+
+      {muscles.length > 0 ? (
+        <View style={styles.list}>
+          {muscles.map((m) => {
+            const count = sets.get(m.label) ?? 0;
+            const on = picked === m.label;
+            const faded = picked !== null && !on;
             return (
               <Pressable
                 key={m.label}
-                disabled={!threeD}
-                onPress={() => setSelected(on ? null : m.label)}
-                style={[styles.muscle, on && styles.muscleOn]}
-                accessibilityRole={threeD ? 'button' : undefined}
-                accessibilityState={threeD ? { selected: on } : undefined}
+                onPress={() => pick(m.label)}
+                style={[styles.row, on && styles.rowOn]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={`${m.label}, ${m.sets} séries`}
               >
-                {m.hot ? <Icon name="dotVolt" size={6} /> : null}
-                <AppText style={[styles.muscleLabel, dim]}>{m.label}</AppText>
-                <AppText style={[styles.muscleSets, dim]}>{m.sets} séries</AppText>
+                <AppText style={[styles.rowLabel, faded && styles.faded]}>{m.label}</AppText>
+                <View style={styles.track}>
+                  <View
+                    style={[
+                      styles.bar,
+                      { width: `${max ? Math.max(6, (count / max) * 100) : 0}%`, opacity: faded ? 0.3 : 1 },
+                    ]}
+                  />
+                </View>
+                <AppText style={[styles.rowSets, faded && styles.faded]}>
+                  {m.sets}
+                  <AppText style={styles.rowUnit}> séries</AppText>
+                </AppText>
               </Pressable>
             );
           })}
@@ -169,7 +202,7 @@ export function MuscleMap({ title, note, height = 230, muscles = [], accessibili
 
 const styles = StyleSheet.create({
   map: {
-    backgroundColor: colors.viewport3d,
+    backgroundColor: card,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 20,
@@ -186,24 +219,25 @@ const styles = StyleSheet.create({
   figures: {
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: 40,
-    paddingTop: 14,
+    gap: 36,
+    paddingTop: 18,
     paddingBottom: 14,
   },
-  figure: { alignItems: 'center', gap: 6 },
-  muscles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 16 },
-  muscle: {
+  figure: { alignItems: 'center', gap: 8 },
+  list: { paddingHorizontal: 10, paddingBottom: 12, gap: 2 },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(0,0,0,0.3)',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    gap: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    borderRadius: 10,
   },
-  muscleOn: { borderColor: colors.voltBorder, backgroundColor: 'rgba(212,255,0,0.08)' },
-  muscleLabel: { fontFamily: fonts.uiMedium, fontSize: 12, color: colors.text },
-  muscleSets: { fontFamily: fonts.mono, fontSize: 11, color: colors.text },
+  rowOn: { backgroundColor: 'rgba(212,255,0,0.07)' },
+  rowLabel: { width: 64, fontFamily: fonts.uiMedium, fontSize: 13, color: colors.text },
+  track: { flex: 1, height: 6, borderRadius: 3, backgroundColor: unlit, overflow: 'hidden' },
+  bar: { height: 6, borderRadius: 3, backgroundColor: colors.volt },
+  rowSets: { minWidth: 64, textAlign: 'right', fontFamily: fonts.mono, fontSize: 13, color: colors.text },
+  rowUnit: { fontFamily: fonts.ui, fontSize: 11, color: colors.textMuted },
+  faded: { color: colors.textMuted },
 });

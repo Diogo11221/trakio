@@ -1,8 +1,9 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "date": "2026-12-25",
   "notes": [
-    "Tirámos as opções que ainda não funcionam nesta versão de teste: Apple Watch e Apple Health, entrar com Apple ou Google, recuperar a palavra-passe, idioma, registo por voz e videochamadas",
-    "Nas sessões online do PT, o botão abre a conversa com o aluno"
+    "Novo mapa do corpo no Progresso: frente e costas lado a lado, mais simples e mais claro",
+    "Cada grupo muscular tem uma barra com as séries da semana; toca num para o destacar no corpo",
+    "A app ficou mais leve a abrir o Progresso"
   ]
 }
