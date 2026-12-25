@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { showAlert } from '@/lib/alert';
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { Avatar } from '@/components/Avatar';
@@ -120,24 +119,15 @@ export default function TrainerHome() {
                     {item.detail}
                   </AppText>
                 </View>
-                {item.live ? (
+                {item.live && item.student ? (
                   <PressableScale
-                    haptic="press"
-                    onPress={() =>
-                      showAlert(
-                        'Videochamada',
-                        'As videochamadas chegam com o backend. Por agora, combina a chamada pelo chat.',
-                        [
-                          { text: 'Fechar', style: 'cancel' },
-                          { text: 'Abrir conversa', onPress: () => item.student && router.push({ pathname: '/pt/chat/[id]', params: { id: item.student } }) },
-                        ],
-                      )
-                    }
+                    haptic="tap"
+                    onPress={() => router.push({ pathname: '/pt/chat/[id]', params: { id: item.student! } })}
                     style={styles.join}
                     accessibilityRole="button"
-                    accessibilityLabel="Entrar na videochamada"
+                    accessibilityLabel="Abrir conversa"
                   >
-                    <AppText style={styles.joinText}>Entrar</AppText>
+                    <AppText style={styles.joinText}>Mensagem</AppText>
                   </PressableScale>
                 ) : (
                   <Icon name="chevronRightFaint" size={14} />

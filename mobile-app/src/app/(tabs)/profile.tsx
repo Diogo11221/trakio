@@ -51,12 +51,6 @@ export default function Profile() {
       },
     ]);
 
-  const devicesInfo = () =>
-    showAlert(
-      'Relógio e Apple Health',
-      'A ligação ao Apple Health (sono, passos, frequência cardíaca) precisa da app da App Store, que ainda não existe. Por agora, a prontidão é calculada a partir dos teus treinos.',
-    );
-
   const removeAccount = () =>
     showAlert('Apagar esta conta de teste?', 'O perfil e os dados guardados neste telemóvel são apagados. Não dá para desfazer.', [
       { text: 'Cancelar', style: 'cancel' },
@@ -140,16 +134,6 @@ export default function Profile() {
           </TourTarget>
         </Reveal>
 
-        <Reveal index={5}>
-          <SectionLabel>Dispositivos</SectionLabel>
-        </Reveal>
-        <Reveal index={6}>
-          <Card radius={16}>
-            <SettingRow label="Apple Watch" value="Por ligar" onPress={devicesInfo} />
-            <SettingRow label="Apple Health" value="Por ligar" onPress={devicesInfo} last />
-          </Card>
-        </Reveal>
-
         <Reveal index={7}>
           <SectionLabel>Treino</SectionLabel>
         </Reveal>
@@ -207,7 +191,6 @@ export default function Profile() {
               onPress={() => setSheet(premium ? 'manage' : 'premium')}
             />
             <SettingRow label="Email" value={account?.email ?? '—'} />
-            <SettingRow label="Idioma" value="Português (PT)" />
             <SettingRow label="Apagar conta de teste" onPress={removeAccount} last />
           </Card>
         </Reveal>

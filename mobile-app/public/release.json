@@ -1,9 +1,8 @@
 {
-  "version": "1.2.0",
-  "date": "2026-12-24",
+  "version": "1.2.1",
+  "date": "2026-12-25",
   "notes": [
-    "Visita guiada pela app: mostra-te os botões principais de cada separador",
-    "Começa no fim do tutorial e podes repeti-la em Perfil → Ver tutorial",
-    "Aviso de nova versão e Verificar atualizações nas definições"
+    "Tirámos as opções que ainda não funcionam nesta versão de teste: Apple Watch e Apple Health, entrar com Apple ou Google, recuperar a palavra-passe, idioma, registo por voz e videochamadas",
+    "Nas sessões online do PT, o botão abre a conversa com o aluno"
   ]
 }

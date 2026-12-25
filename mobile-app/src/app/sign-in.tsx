@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { showAlert } from '@/lib/alert';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Logo } from '@/components/Logo';
@@ -48,9 +47,6 @@ export default function SignIn() {
     }
   };
 
-  const notYet = () =>
-    showAlert('Ainda não disponível', 'Na versão de teste entra-se com email e palavra-passe.');
-
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
@@ -75,15 +71,6 @@ export default function SignIn() {
           <AuthFields email={email} password={password} onEmail={setEmail} onPassword={setPassword} onSubmit={enter} newPassword={false} />
         </Reveal>
         <FormError message={error} />
-        <Reveal index={4} style={styles.forgot}>
-          <Pressable
-            hitSlop={8}
-            accessibilityRole="link"
-            onPress={() => showAlert('Versão de teste', 'Ainda não há recuperação da palavra-passe. Usa uma conta de teste ou cria outra.')}
-          >
-            <AppText style={styles.link}>Esqueci-me da palavra-passe</AppText>
-          </Pressable>
-        </Reveal>
 
         <Reveal index={5}>
           <Button label={busy ? 'A entrar…' : 'Entrar'} height={54} disabled={busy} onPress={enter} />
@@ -107,19 +94,6 @@ export default function SignIn() {
               />
             ))}
           </View>
-        </Reveal>
-        <Reveal index={6} style={styles.divider}>
-          <View style={styles.rule} />
-          <AppText variant="small" tone="muted">
-            ou
-          </AppText>
-          <View style={styles.rule} />
-        </Reveal>
-        <Reveal index={7}>
-          <Button label="Continuar com a Apple" variant="light" leadingIcon="apple" height={52} onPress={notYet} />
-        </Reveal>
-        <Reveal index={8}>
-          <Button label="Continuar com o Google" variant="outline" leadingIcon="google" height={52} onPress={notYet} />
         </Reveal>
 
         <Pressable
@@ -147,12 +121,8 @@ const styles = StyleSheet.create({
   heading: { gap: 6 },
   title: { fontSize: 30, letterSpacing: -0.9 },
   fields: { gap: 18 },
-  forgot: { alignItems: 'flex-end' },
   demo: { gap: 8, alignItems: 'center' },
   demoChips: { flexDirection: 'row', gap: 8 },
-  link: { fontFamily: fonts.uiMedium, fontSize: 13, color: colors.textMuted },
-  divider: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  rule: { flex: 1, height: 1, backgroundColor: colors.border },
   footer: { marginTop: 'auto', paddingTop: 24, alignItems: 'center' },
   footerText: { fontFamily: fonts.uiMedium, fontSize: 14, color: colors.textMuted },
 });

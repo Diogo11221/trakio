@@ -163,7 +163,7 @@ const demoStudents: (Omit<Student, 'id' | 'person'> & { id: Person })[] = [
 export const students: Student[] = demoStudents.map((s) => ({ ...s, person: s.id }));
 
 export const agenda = [
-  { id: 'a1', time: '10:00', title: 'Sessão online · Sofia Lopes', detail: 'Videochamada · 45 min', live: true, student: 'sofia' as Person },
+  { id: 'a1', time: '10:00', title: 'Sessão online · Sofia Lopes', detail: 'Online · 45 min', live: true, student: 'sofia' as Person },
   { id: 'a2', time: '18:30', title: 'Avaliação inicial · Tomás Silva', detail: 'Ginásio de Alvalade', live: false, student: 'tomas' as Person },
 ];
 

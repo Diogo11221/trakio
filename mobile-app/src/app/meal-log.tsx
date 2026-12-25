@@ -139,9 +139,6 @@ export default function MealLog() {
       { text: 'Cancelar', style: 'cancel' },
     ]);
 
-  const voice = () =>
-    showAlert('Registo por voz', 'Chega com o servidor de IA. Por agora, usa o microfone do teclado para ditar a refeição.');
-
   const setGrams = (id: string, delta: number) =>
     setFoods((list) => list.map((f) => (f.id === id ? { ...f, grams: Math.max(0, f.grams + delta * GRAM_STEP) } : f)));
 
@@ -318,7 +315,6 @@ export default function MealLog() {
             accessibilityLabel="O que comeste?"
           />
           <IconButton icon="camera" size={34} iconSize={18} onPress={pickPhoto} accessibilityLabel="Juntar foto" />
-          <IconButton icon="mic" size={34} iconSize={16} onPress={voice} accessibilityLabel="Gravar áudio" />
         </View>
       </View>
     </KeyboardAvoidingView>
