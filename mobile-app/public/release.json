@@ -1,9 +1,8 @@
 {
-  "version": "1.2.2",
+  "version": "1.2.3",
   "date": "2026-12-25",
   "notes": [
-    "Novo mapa do corpo no Progresso: frente e costas lado a lado, mais simples e mais claro",
-    "Cada grupo muscular tem uma barra com as séries da semana; toca num para o destacar no corpo",
-    "A app ficou mais leve a abrir o Progresso"
+    "Mapa do corpo redesenhado no Progresso: desenho anatómico de frente e costas, com cada músculo no sítio certo",
+    "Os músculos que treinaste acendem mais quanto mais séries fizeste; toca num grupo para o destacar"
   ]
 }

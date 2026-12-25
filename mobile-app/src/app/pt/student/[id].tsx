@@ -134,7 +134,7 @@ export default function StudentDetail() {
             <MuscleMap
               title="Volume desta semana"
               note={student.volumeNote ?? (student.volume ? 'Séries por músculo' : 'Sem treinos esta semana')}
-              height={190}
+              height={280}
               muscles={student.volume}
               accessibilityLabel={`Mapa muscular de ${student.name}`}
             />
