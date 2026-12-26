@@ -1,0 +1,21 @@
+# Public test server (Render + Neon, see render.yaml): real secrets from the environment, as in prod, but
+# fake payments and the demo accounts (Miguel and Rita; no demo admin, its password is public).
+spring:
+  datasource:
+    url: ${TRAKIO_DB_URL}
+    username: ${TRAKIO_DB_USER}
+    password: ${TRAKIO_DB_PASSWORD}
+    hikari:
+      # Neon's free plan allows few connections; one small instance needs few.
+      maximum-pool-size: ${TRAKIO_DB_POOL:5}
+
+server:
+  forward-headers-strategy: ${TRAKIO_FORWARD_HEADERS:native}
+
+trakio:
+  payments:
+    provider: fake
+  cors:
+    allowed-origins: ${TRAKIO_CORS_ORIGINS}
+  dev:
+    seed-admin: false

@@ -77,10 +77,11 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Demo data for local development — the same test accounts as the app (password "trakio123"):
  * miguel@trakio.test (student of Rita), rita@trakio.test (PT), admin@trakio.test (admin).
- * Only runs with the "dev" profile and only on an empty database.
+ * Only runs with the "dev" profile (local) or "staging" (the public test server) and only on an empty database.
+ * On the test server the demo admin is left out (trakio.dev.seed-admin=false): its password is public.
  */
 @Component
-@Profile("dev")
+@Profile({"dev", "staging"})
 class DevDataSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DevDataSeeder.class);
@@ -109,6 +110,7 @@ class DevDataSeeder implements ApplicationRunner {
     private final com.trakio.core.nutrition.MealRepository mealRepository;
     private final com.trakio.core.moderation.ReportRepository reports;
     private final Clock clock;
+    private final boolean seedAdmin;
 
     DevDataSeeder(UserRepository users, PreferencesRepository preferences, ClientProfileRepository clients,
             TrainerProfileRepository trainers, TrainerPackageRepository packages, SubscriptionRepository subscriptions,
@@ -117,7 +119,8 @@ class DevDataSeeder implements ApplicationRunner {
             WeightEntryRepository weights, ReviewRepository reviews, VerificationRequestRepository verifications,
             StoredFileRepository files, PasswordEncoder passwords, FileStorage storage, AppointmentRepository appointments,
             com.trakio.core.nutrition.FoodRepository foods, com.trakio.core.nutrition.MealRepository mealRepository,
-            com.trakio.core.moderation.ReportRepository reports, Clock clock) {
+            com.trakio.core.moderation.ReportRepository reports, Clock clock,
+            @org.springframework.beans.factory.annotation.Value("${trakio.dev.seed-admin:true}") boolean seedAdmin) {
         this.users = users;
         this.preferences = preferences;
         this.clients = clients;
@@ -141,6 +144,7 @@ class DevDataSeeder implements ApplicationRunner {
         this.mealRepository = mealRepository;
         this.reports = reports;
         this.clock = clock;
+        this.seedAdmin = seedAdmin;
     }
 
     @Override
@@ -151,7 +155,9 @@ class DevDataSeeder implements ApplicationRunner {
         }
         Instant now = clock.instant();
         String hash = passwords.encode(PASSWORD);
-        user("admin@trakio.test", Role.ADMIN, hash);
+        if (seedAdmin) {
+            user("admin@trakio.test", Role.ADMIN, hash);
+        }
 
         User rita = user("rita@trakio.test", Role.TRAINER, hash);
         TrainerProfile ritaProfile = trainer(rita, "rita", "Rita Santos", "a", "Lisboa", "", true,
@@ -243,7 +249,8 @@ class DevDataSeeder implements ApplicationRunner {
                 today.atTime(18, 30).atZone(java.time.ZoneId.of("Europe/Lisbon")).toInstant(), 60, "Avaliação inicial",
                 "Ginásio de Alvalade", false));
 
-        log.info("Dev data ready: miguel@trakio.test, rita@trakio.test, admin@trakio.test (password {})", PASSWORD);
+        log.info("Dev data ready: miguel@trakio.test, rita@trakio.test{} (password {})",
+                seedAdmin ? ", admin@trakio.test" : "", PASSWORD);
     }
 
     private User student(String person, String name, Sex sex, int birthYear, double height, double weight, Double goalWeight,

@@ -8,7 +8,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Component;
 
-/** Local development only: every payment succeeds at once. Refuses to start under the "prod" profile. */
+/** Local development and the test server only: every payment succeeds at once. Refuses to start under the "prod" profile. */
 @Component
 @ConditionalOnProperty(name = "trakio.payments.provider", havingValue = "fake")
 class FakePaymentGateway implements PaymentGateway {

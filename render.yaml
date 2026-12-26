@@ -1,0 +1,62 @@
+# Test server on Render's free plan (Blueprint: New → Blueprint → this repo).
+# The database is on Neon (free); paste its connection values when Render asks for them.
+# Free services sleep after 15 minutes without requests and take about a minute to wake up.
+services:
+  - type: web
+    name: trakio-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend-core/Dockerfile
+    dockerContext: ./backend-core
+    healthCheckPath: /actuator/health
+    buildFilter:
+      paths:
+        - backend-core/**
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: staging
+      - key: PORT
+        value: "8080"
+      # From Neon → Connect → Java: jdbc:postgresql://<host>/<database>?sslmode=require
+      - key: TRAKIO_DB_URL
+        sync: false
+      - key: TRAKIO_DB_USER
+        sync: false
+      - key: TRAKIO_DB_PASSWORD
+        sync: false
+      - key: TRAKIO_JWT_SECRET
+        generateValue: true
+      - key: TRAKIO_CORS_ORIGINS
+        value: https://trakio-app.vercel.app,http://localhost:8081,http://localhost:5174
+      - key: TRAKIO_AI_URL
+        value: https://trakio-ai.onrender.com
+      - key: TRAKIO_AI_TOKEN
+        fromService:
+          type: web
+          name: trakio-ai
+          envVarKey: TRAKIO_AI_TOKEN
+      # 512 MB and a slow CPU: smaller heap share, quick-start JIT, the lean collector.
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError
+
+  - type: web
+    name: trakio-ai
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend-ai/Dockerfile
+    dockerContext: ./backend-ai
+    dockerCommand: uvicorn trakio_ai.main:app --host 0.0.0.0 --port 8000 --workers 1
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - backend-ai/**
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: TRAKIO_AI_TOKEN
+        generateValue: true
+      # Meal recognition from text and photos. Leave empty to have it report itself as unavailable.
+      - key: ANTHROPIC_API_KEY
+        sync: false
