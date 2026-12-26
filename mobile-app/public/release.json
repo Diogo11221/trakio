@@ -1,9 +1,8 @@
 {
-  "version": "1.4.2",
+  "version": "1.5.0",
   "date": "2026-12-26",
   "notes": [
-    "Hoje e Treinar mostram o desenho animado do primeiro exercício em vez da foto escura",
-    "A demonstração só pausa no botão, que subiu um pouco",
-    "O ícone no separador do browser segue o tema"
+    "O cartão do treino de hoje tem uma fotografia do tipo de treino (peito, costas, pernas…)",
+    "PT: em Editar plano, \"Imagem do treino\" deixa escolher a fotografia de cada treino que o aluno vê"
   ]
 }

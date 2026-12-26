@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -16,8 +17,7 @@ import { Card } from '@/components/Surface';
 import { goalsFor, mealTotals, useDiary } from '@/features/nutrition/diary';
 import { templateFor } from '@/features/workout/data';
 import { StreakChip } from '@/features/progress/Motivation';
-import { ExerciseAnimation } from '@/features/workout/components/ExerciseAnimation';
-import { useDemoFor } from '@/features/workout/components/ExerciseDemo';
+import { photoUri, useWorkoutPhotos } from '@/features/workout/photos';
 import { weeklyStreak } from '@/features/progress/streak';
 import { useFirstRunTutorial } from '@/features/tutorial/seen';
 import { nextPlanId, readinessFrom, sameDay, useHistory } from '@/features/workout/history';
@@ -46,6 +46,9 @@ export default function Today() {
   const streak = weeklyStreak(sessions, now.getTime());
   const doneToday = sessions.find((s) => sameDay(s.finishedAt, now.getTime()));
   const plan = templateFor(nextPlanId(sessions))!;
+  const { photoFor } = useWorkoutPhotos();
+  // The workout the card is about: the one under way, the one done today, or the next.
+  const shown = inProgress ? current : (doneToday ?? plan);
   const eaten = mealTotals(mealsOn(dayKey(now)));
   const goal = goalsFor(profile);
   const ring = useRingSweep(Math.min(1, eaten.kcal / goal.kcal), 300);
@@ -106,7 +109,13 @@ export default function Today() {
       <Reveal index={2}>
         <TourTarget id="today.workout">
           <Card radius={22} style={styles.today}>
-            <TodayDemo exercise={plan.exercises[0]} />
+            <Image
+              source={{ uri: photoUri(photoFor(shown.title, shown.focus)) }}
+              style={styles.photo}
+              contentFit="cover"
+              transition={150}
+              accessible={false}
+            />
             <View style={styles.todayText}>
               <AppText variant="overline" tone="muted">
                 {inProgress ? 'Treino a meio' : doneToday ? 'Feito hoje' : 'Treino de hoje'}
@@ -129,7 +138,6 @@ export default function Today() {
                 ))}
               </View>
             </View>
-            <View style={styles.ctaGap} />
             <Button
               label={inProgress ? 'Continuar treino' : doneToday ? `Fazer o ${plan.title}` : 'Começar treino'}
               variant={doneToday && !inProgress ? 'outline' : 'primary'}
@@ -240,7 +248,8 @@ const styles = StyleSheet.create({
   barOff: { backgroundColor: colors.borderStrong },
   barOn: { backgroundColor: colors.text },
   today: { padding: 18, gap: 14 },
-  demo: { position: 'absolute', top: 16, right: 12, width: 150, height: 124 },
+  // Bleeds to the card's edges: a banner across the top.
+  photo: { height: 150, marginTop: -18, marginHorizontal: -18, borderTopLeftRadius: 21, borderTopRightRadius: 21 },
   todayText: { gap: 6 },
   tags: { flexDirection: 'row', gap: 6 },
   tag: {
@@ -249,8 +258,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
-  ctaGap: { height: 24 },
-  cta: { borderRadius: 14 },
+  cta: { borderRadius: 14, marginTop: 6 },
   nutrition: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 16, paddingRight: 14, paddingVertical: 14 },
   nutritionText: { flex: 1, gap: 6 },
   kcal: { fontFamily: fonts.monoMedium, fontSize: 17, color: colors.text },
@@ -263,9 +271,3 @@ const styles = StyleSheet.create({
   messageBody: { lineHeight: 18 },
 });
 
-/** The first exercise of today's workout, moving, where the photo used to be. */
-function TodayDemo({ exercise }: { exercise: { id: string; name: string } | undefined }) {
-  const demoId = useDemoFor(exercise?.id ?? '', exercise?.name ?? '');
-  if (!demoId) return null;
-  return <ExerciseAnimation demoId={demoId} tint={colors.textSoft} style={styles.demo} />;
-}

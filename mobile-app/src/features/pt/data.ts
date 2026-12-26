@@ -196,7 +196,13 @@ export type PlanExercise = {
   demoId?: string | null;
 };
 
-export type PlanDay = { id: string; label: string; exercises: PlanExercise[] };
+export type PlanDay = {
+  id: string;
+  label: string;
+  exercises: PlanExercise[];
+  /** Cover photo the student sees on Hoje (src/features/workout/photos.ts). */
+  photoId?: string | null;
+};
 
 export function createPlanDays(): PlanDay[] {
   return [

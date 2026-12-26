@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
@@ -17,6 +18,8 @@ import { Sheet } from '@/components/Sheet';
 import { IconButton } from '@/components/Surface';
 import { createPlanDays, type PlanExercise } from '@/features/pt/data';
 import { DemoLibrarySheet } from '@/features/pt/DemoLibrarySheet';
+import { PhotoPickerSheet } from '@/features/pt/PhotoPickerSheet';
+import { photoUri, useWorkoutPhotos } from '@/features/workout/photos';
 import { ExerciseAnimation } from '@/features/workout/components/ExerciseAnimation';
 import { choiceKey, useDemoChoices } from '@/features/workout/demoChoices';
 import { defaultDemoFor, demoById, type ExerciseDemoItem } from '@/features/workout/demos';
@@ -54,6 +57,10 @@ export default function PlanEditor() {
   /** Exercise whose drawing is being chosen. */
   const [demoFor, setDemoFor] = useState<PlanExercise | null>(null);
   const { choices, remember } = useDemoChoices();
+  const photos = useWorkoutPhotos();
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const focusOf = (d: { label: string }) => d.label.split('·')[1]?.trim() ?? d.label;
+  const photoOf = (d: (typeof days)[number]) => d.photoId ?? photos.photoFor(d.label, focusOf(d));
   const demoOf = (e: PlanExercise) => e.demoId ?? choices[choiceKey(e.name)] ?? defaultDemoFor(e);
   const [scopeOpen, setScopeOpen] = useState(false);
   const [scope, setScope] = useState<'all' | 'new'>('all');
@@ -107,6 +114,7 @@ export default function PlanEditor() {
   const finish = () => {
     savePlanDays(storeKey, days);
     remember(days.flatMap((d) => d.exercises.map((e) => ({ name: e.name, demoId: demoOf(e) }))));
+    photos.remember(days.map((d) => ({ title: d.label, photoId: photoOf(d) })));
     if (student) {
       const now = new Date();
       const total = days.reduce((n, d) => n + d.exercises.length, 0);
@@ -157,6 +165,29 @@ export default function PlanEditor() {
         </Reveal>
 
         <Reveal index={2}>
+          <PressableScale
+            onPress={() => setPhotoOpen(true)}
+            pressedScale={0.99}
+            style={styles.cover}
+            accessibilityRole="button"
+            accessibilityLabel={`Imagem do ${day.label}. Mudar`}
+          >
+            <Image source={{ uri: photoUri(photoOf(day)) }} style={styles.coverPhoto} contentFit="cover" transition={150} />
+            <View style={styles.flex}>
+              <AppText variant="caption" tone="muted">
+                Imagem do treino
+              </AppText>
+              <AppText variant="label" numberOfLines={1}>
+                {day.label}
+              </AppText>
+            </View>
+            <AppText variant="small" tone="volt">
+              Mudar
+            </AppText>
+          </PressableScale>
+        </Reveal>
+
+        <Reveal index={2}>
           <Animated.View key={dayId} entering={FadeIn.duration(220)} style={styles.card}>
             <ReorderableList
               items={day.exercises}
@@ -201,6 +232,18 @@ export default function PlanEditor() {
           onPress={() => (student ? finish() : setScopeOpen(true))}
         />
       </LinearGradient>
+
+      <PhotoPickerSheet
+        visible={photoOpen}
+        onClose={() => setPhotoOpen(false)}
+        workout={day.label}
+        selectedId={photoOf(day)}
+        onPick={(photoId) => {
+          setDays((all) => all.map((d) => (d.id === dayId ? { ...d, photoId } : d)));
+          haptics.success();
+          setPhotoOpen(false);
+        }}
+      />
 
       <DemoLibrarySheet
         visible={libraryOpen}
@@ -419,6 +462,18 @@ const styles = StyleSheet.create({
   exerciseHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   exerciseName: { fontFamily: fonts.uiSemiBold, fontSize: 14, color: colors.text },
   editor: { gap: 10 },
+  cover: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 8,
+    paddingRight: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  coverPhoto: { width: 84, height: 52, borderRadius: 10 },
   demo: {
     flexDirection: 'row',
     alignItems: 'center',
