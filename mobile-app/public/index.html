@@ -13,15 +13,17 @@
 
     <!-- Installable from the browser: "Adicionar ao ecrã principal". -->
     <link rel="manifest" href="/manifest.json" />
+    <!-- The browser tab follows the phone's theme. The home-screen icon cannot: iOS keeps the one from installation. -->
+    <link rel="icon" type="image/png" href="/icons/favicon-dark.png" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" href="/icons/favicon-light.png" media="(prefers-color-scheme: light)" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Trakio" />
     <!--
-      "black", not "black-translucent": on iOS 26/27 a translucent bar makes the installed app lay out
-      under the notch with safe-area insets of 0 and leaves an unpaintable strip, the status bar's height,
-      at the bottom (WebKit bugs 301994, 313800). With an opaque bar iOS starts the page below it.
-      iOS reads this when the icon is added: remove the icon and add it again after changing it.
+      "black": iOS 26/27 then draws an opaque bar and starts the page below it. With "black-translucent" it
+      draws the page under the clock but reports 0 for the notch (WebKit bugs 301994, 313800);
+      src/lib/iosWebApp.web.tsx makes up for that while a launch still uses the old tag.
     -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
 
@@ -34,10 +36,30 @@
         -webkit-tap-highlight-color: transparent;
         -webkit-touch-callout: none;
       }
+      html.light,
+      html.light body {
+        background-color: #f4f5f7;
+      }
       /* Scrolling happens inside the app's own ScrollViews. */
       body {
         margin: 0;
         overflow: hidden;
+        /* Like a phone app: text is selectable only where it is marked so (chat messages) and in fields. */
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      input,
+      textarea {
+        -webkit-user-select: text;
+        user-select: text;
+        outline: none;
+        resize: none;
+      }
+      /* No "save image" preview on a long press: the portraits are sheets with several people on them. */
+      img {
+        -webkit-touch-callout: none;
+        -webkit-user-drag: none;
+        pointer-events: none;
       }
       #root {
         display: flex;
@@ -45,6 +67,22 @@
         flex: 1;
       }
     </style>
+    <script>
+      // Paint the page in the chosen theme before the app loads, so a light launch does not flash dark.
+      // Same key and colours as src/theme/scheme.web.ts and the bg token in src/theme/tokens.ts.
+      (function () {
+        var choice = null;
+        try {
+          choice = localStorage.getItem('trakio.theme');
+        } catch (e) {}
+        var light =
+          choice === 'light' ||
+          (choice !== 'dark' && window.matchMedia('(prefers-color-scheme: light)').matches);
+        if (!light) return;
+        document.documentElement.className = 'light';
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F4F5F7');
+      })();
+    </script>
     <script>
       // Chrome fires this before the app has loaded; InstallPrompt.web.tsx picks it up.
       window.addEventListener('beforeinstallprompt', function (event) {

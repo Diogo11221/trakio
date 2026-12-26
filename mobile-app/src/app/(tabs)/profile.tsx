@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { showAlert } from '@/lib/alert';
 import { AppText } from '@/components/AppText';
@@ -10,6 +9,8 @@ import { Avatar } from '@/components/Avatar';
 import { Portrait } from '@/components/Portrait';
 import { PressableScale } from '@/components/PressableScale';
 import { Reveal, Screen } from '@/components/Screen';
+import { ProfileSkeleton } from '@/components/skeletons';
+import { AppearancePicker } from '@/components/AppearancePicker';
 import { Card, CardRow, Pill, SectionLabel } from '@/components/Surface';
 import { Toggle } from '@/components/Toggle';
 import { PremiumSheet } from '@/features/nutrition/PremiumSheet';
@@ -17,11 +18,14 @@ import { useWorkout } from '@/features/workout/store';
 import { ManageSubscriptionSheet } from '@/features/profile/ManageSubscriptionSheet';
 import { experienceLabel } from '@/features/auth/types';
 import { goalLabel } from '@/features/tools/data';
+import { currentRelease } from '@/features/updates/release';
+import { updatesSupported } from '@/features/updates/updates';
+import { useCheckUpdates } from '@/features/updates/useCheckUpdates';
+import { TourTarget } from '@/features/tour/Tour';
 import { useAuth, useClientProfile } from '@/state/auth';
 import { useSettings } from '@/state/settings';
 import { colors, fonts } from '@/theme/tokens';
 import { refreshMockData } from '@/lib/refresh';
-import { screenInfo } from '@/lib/screenInfo';
 
 /** Cliente · Perfil e definições. */
 export default function Profile() {
@@ -29,6 +33,7 @@ export default function Profile() {
   const [sheet, setSheet] = useState<'premium' | 'manage' | null>(null);
   const { reset } = useWorkout();
   const { account, signOut: endSession, deleteAccount } = useAuth();
+  const { checking, check: checkUpdates } = useCheckUpdates();
   const profile = useClientProfile();
   const coached = profile.coached;
   const kg = (v: number) => `${String(v).replace('.', ',')} kg`;
@@ -47,12 +52,6 @@ export default function Profile() {
       },
     ]);
 
-  const devicesInfo = () =>
-    showAlert(
-      'Relógio e Apple Health',
-      'A ligação ao Apple Health (sono, passos, frequência cardíaca) precisa da app da App Store, que ainda não existe. Por agora, a prontidão é calculada a partir dos teus treinos.',
-    );
-
   const removeAccount = () =>
     showAlert('Apagar esta conta de teste?', 'O perfil e os dados guardados neste telemóvel são apagados. Não dá para desfazer.', [
       { text: 'Cancelar', style: 'cancel' },
@@ -69,11 +68,9 @@ export default function Profile() {
 
   return (
     <>
-      <Screen gap={14} onRefresh={refreshMockData}>
+      <Screen skeleton={<ProfileSkeleton />} loadKey="profile" gap={14} onRefresh={refreshMockData}>
         <Reveal index={0} style={styles.header}>
-          <ScreenInfoTrigger>
-            <Avatar photoUri={profile.photoUri} demoPerson={profile.demoPerson} size={56} name={profile.name} />
-          </ScreenInfoTrigger>
+          <Avatar photoUri={profile.photoUri} demoPerson={profile.demoPerson} size={56} name={profile.name} />
           <View style={styles.headerText}>
             <AppText variant="heading">{profile.name}</AppText>
             <View style={styles.pills}>
@@ -108,42 +105,34 @@ export default function Profile() {
           <SectionLabel>O meu PT</SectionLabel>
         </Reveal>
         <Reveal index={4}>
-          {coached && profile.trainer ? (
-            <Card radius={16}>
-              <CardRow style={styles.ptRow}>
-                <Portrait person={profile.trainer.id} size={36} />
-                <View style={styles.flex}>
-                  <AppText style={styles.ptName}>{profile.trainer.name}</AppText>
-                  <AppText variant="caption" tone="muted">
-                    {profile.trainer.pack} · {profile.trainer.price}€/{profile.trainer.period}
-                  </AppText>
-                </View>
-                <PressableScale
-                  onPress={() => router.push('/chat')}
-                  style={styles.message}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Mensagem a ${profile.trainer.name}`}
-                >
-                  <AppText style={styles.messageText}>Mensagem</AppText>
-                </PressableScale>
-              </CardRow>
-              <SettingRow label="Encontrar outro PT" onPress={() => router.push('/trainers')} last />
-            </Card>
-          ) : (
-            <Card radius={16}>
-              <SettingRow label="Encontrar um PT" value="Marketplace" onPress={() => router.push('/trainers')} last />
-            </Card>
-          )}
-        </Reveal>
-
-        <Reveal index={5}>
-          <SectionLabel>Dispositivos</SectionLabel>
-        </Reveal>
-        <Reveal index={6}>
-          <Card radius={16}>
-            <SettingRow label="Apple Watch" value="Por ligar" onPress={devicesInfo} />
-            <SettingRow label="Apple Health" value="Por ligar" onPress={devicesInfo} last />
-          </Card>
+          <TourTarget id="profile.pt">
+            {coached && profile.trainer ? (
+              <Card radius={16}>
+                <CardRow style={styles.ptRow}>
+                  <Portrait person={profile.trainer.id} size={36} />
+                  <View style={styles.flex}>
+                    <AppText style={styles.ptName}>{profile.trainer.name}</AppText>
+                    <AppText variant="caption" tone="muted">
+                      {profile.trainer.pack} · {profile.trainer.price}€/{profile.trainer.period}
+                    </AppText>
+                  </View>
+                  <PressableScale
+                    onPress={() => router.push('/chat')}
+                    style={styles.message}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Mensagem a ${profile.trainer.name}`}
+                  >
+                    <AppText style={styles.messageText}>Mensagem</AppText>
+                  </PressableScale>
+                </CardRow>
+                <SettingRow label="Encontrar outro PT" onPress={() => router.push('/trainers')} last />
+              </Card>
+            ) : (
+              <Card radius={16}>
+                <SettingRow label="Encontrar um PT" value="Marketplace" onPress={() => router.push('/trainers')} last />
+              </Card>
+            )}
+          </TourTarget>
         </Reveal>
 
         <Reveal index={7}>
@@ -152,6 +141,19 @@ export default function Profile() {
         <Reveal index={8}>
           <Card radius={16}>
             <SettingRow label="Calculadoras" value="Massa corporal, calorias…" onPress={() => router.push('/tools')} />
+            <SettingRow label="Tema" trailing={<AppearancePicker />} />
+            {updatesSupported ? (
+              <SettingRow
+                label="Verificar atualizações"
+                value={checking ? 'A procurar…' : `Versão ${currentRelease.version}`}
+                onPress={checkUpdates}
+              />
+            ) : null}
+            <SettingRow
+              label="Ver tutorial"
+              value="Como usar a app"
+              onPress={() => router.push({ pathname: '/tutorial', params: { role: 'client' } })}
+            />
             <SettingRow
               label="Som do fim do descanso"
               trailing={<Toggle value={restSound} onChange={setRestSound} accessibilityLabel="Som do fim do descanso" />}
@@ -191,7 +193,6 @@ export default function Profile() {
               onPress={() => setSheet(premium ? 'manage' : 'premium')}
             />
             <SettingRow label="Email" value={account?.email ?? '—'} />
-            <SettingRow label="Idioma" value="Português (PT)" />
             <SettingRow label="Apagar conta de teste" onPress={removeAccount} last />
           </Card>
         </Reveal>
@@ -268,22 +269,6 @@ function SettingRow({
   );
 }
 
-/** Long press on the photo shows the screen measurements (web build only), to debug the installed app. */
-function ScreenInfoTrigger({ children }: { children: ReactNode }) {
-  const insets = useSafeAreaInsets();
-  if (Platform.OS !== 'web') return <>{children}</>;
-  return (
-    <Pressable
-      onLongPress={() => {
-        const info = screenInfo(insets);
-        if (info) showAlert('Medidas do ecrã', info);
-      }}
-      delayLongPress={800}
-    >
-      {children}
-    </Pressable>
-  );
-}
 
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },

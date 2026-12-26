@@ -2,12 +2,16 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { showAlert } from '@/lib/alert';
+import { AppearancePicker } from '@/components/AppearancePicker';
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { Avatar } from '@/components/Avatar';
 import { PressableScale } from '@/components/PressableScale';
 import { Sheet } from '@/components/Sheet';
 import { useTrainer } from '@/features/pt/store';
+import { currentRelease } from '@/features/updates/release';
+import { updatesSupported } from '@/features/updates/updates';
+import { useCheckUpdates } from '@/features/updates/useCheckUpdates';
 import { useAuth, useTrainerProfile } from '@/state/auth';
 import { useSettings } from '@/state/settings';
 import { colors, fonts } from '@/theme/tokens';
@@ -18,6 +22,7 @@ export function AccountSheet({ visible, onClose }: { visible: boolean; onClose: 
   const { setMode } = useSettings();
   const { signOut: endSession } = useAuth();
   const profile = useTrainerProfile();
+  const { checking, check: checkUpdates } = useCheckUpdates();
   const where = [profile.city, profile.online ? 'Online' : ''].filter(Boolean).join(' + ');
   const done = steps.filter((s) => s.done).length;
 
@@ -59,6 +64,23 @@ export function AccountSheet({ visible, onClose }: { visible: boolean; onClose: 
     >
       <View style={styles.group}>
         <Row label="Editar perfil" onPress={() => go(() => router.push('/edit-profile'))} />
+        {updatesSupported ? (
+          <Row
+            label="Verificar atualizações"
+            value={checking ? 'A procurar…' : `Versão ${currentRelease.version}`}
+            onPress={() => go(checkUpdates)}
+          />
+        ) : null}
+        <Row
+          label="Ver tutorial"
+          onPress={() => go(() => router.push({ pathname: '/tutorial', params: { role: 'trainer' } }))}
+        />
+        <View style={[styles.row, styles.divider]}>
+          <AppText variant="label" style={styles.flex}>
+            Tema
+          </AppText>
+          <AppearancePicker />
+        </View>
         <Row
           label="Verificar perfil"
           value={verificationSent ? 'Em análise' : `${done} de ${steps.length}`}

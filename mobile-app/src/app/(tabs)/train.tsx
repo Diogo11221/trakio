@@ -10,11 +10,14 @@ import { Icon } from '@/components/Icon';
 import { Portrait } from '@/components/Portrait';
 import { PressableScale } from '@/components/PressableScale';
 import { Reveal, Screen } from '@/components/Screen';
+import { TrainSkeleton } from '@/components/skeletons';
 import { Sheet } from '@/components/Sheet';
 import { Card, CardRow, SectionLabel } from '@/components/Surface';
+import { photoUri, useWorkoutPhotos } from '@/features/workout/photos';
 import { exerciseLibrary, planTemplates } from '@/features/workout/data';
 import { nextPlanId, startOfWeek, useHistory, type Session } from '@/features/workout/history';
 import { useStartWorkout } from '@/features/workout/useStartWorkout';
+import { TourTarget } from '@/features/tour/Tour';
 import { formatThousands } from '@/lib/format';
 import { refreshMockData } from '@/lib/refresh';
 import { useClientProfile } from '@/state/auth';
@@ -38,6 +41,7 @@ export default function Train() {
   const { sessions } = useHistory();
   const profile = useClientProfile();
   const { startPlan, startFree, inProgress, current, resume } = useStartWorkout();
+  const { photoFor } = useWorkoutPhotos();
   const [freeOpen, setFreeOpen] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const [weekStart] = useState(() => startOfWeek(new Date()));
@@ -50,7 +54,7 @@ export default function Train() {
 
   return (
     <>
-      <Screen gap={16} onRefresh={refreshMockData}>
+      <Screen skeleton={<TrainSkeleton />} loadKey="train" gap={16} onRefresh={refreshMockData}>
         <Reveal index={0}>
           <AppText variant="title">Treinar</AppText>
         </Reveal>
@@ -104,7 +108,12 @@ export default function Train() {
                 >
                   <CardRow last={i === planTemplates.length - 1} style={styles.row}>
                     {isNext ? (
-                      <Image source={require('@/assets/figma/render-bench.jpg')} style={styles.thumb} contentFit="cover" />
+                      <Image
+                        source={{ uri: photoUri(photoFor(plan.title, plan.focus)) }}
+                        style={styles.thumb}
+                        contentFit="cover"
+                        accessible={false}
+                      />
                     ) : (
                       <View style={[styles.thumb, styles.thumbIcon]}>
                         <Icon name={done ? 'done' : 'dumbbellMuted'} size={22} />
@@ -134,9 +143,11 @@ export default function Train() {
         </Reveal>
 
         <Reveal index={5}>
-          <PressableScale haptic="tap" onPress={() => setFreeOpen(true)} accessibilityLabel="Treino livre" style={styles.freeWorkout}>
-            <AppText style={styles.freeText}>+ Treino livre</AppText>
-          </PressableScale>
+          <TourTarget id="train.free">
+            <PressableScale haptic="tap" onPress={() => setFreeOpen(true)} accessibilityLabel="Treino livre" style={styles.freeWorkout}>
+              <AppText style={styles.freeText}>+ Treino livre</AppText>
+            </PressableScale>
+          </TourTarget>
         </Reveal>
 
         <Reveal index={6}>

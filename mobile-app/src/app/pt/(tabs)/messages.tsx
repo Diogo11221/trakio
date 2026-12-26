@@ -7,11 +7,12 @@ import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { Reveal, Screen } from '@/components/Screen';
+import { MessagesSkeleton } from '@/components/skeletons';
 import { lastMessagePreview } from '@/features/pt/data';
 import { useTrainer } from '@/features/pt/store';
 import { refreshMockData } from '@/lib/refresh';
 import { layoutGlide } from '@/theme/motion';
-import { colors, fonts } from '@/theme/tokens';
+import { colors, fonts, scheme } from '@/theme/tokens';
 import { StudentAvatar } from '@/features/pt/components';
 
 /** PT · Mensagens. */
@@ -22,7 +23,7 @@ export default function Messages() {
   const list = conversations.filter((c) => !q || c.name.toLowerCase().includes(q));
 
   return (
-    <Screen gap={16} onRefresh={refreshMockData}>
+    <Screen skeleton={<MessagesSkeleton />} loadKey="pt-messages" gap={16} onRefresh={refreshMockData}>
       <Reveal index={0}>
         <AppText variant="title">Mensagens</AppText>
       </Reveal>
@@ -35,7 +36,7 @@ export default function Messages() {
           placeholder="Procurar conversa"
           placeholderTextColor={colors.textMuted}
           selectionColor={colors.volt}
-          keyboardAppearance="dark"
+          keyboardAppearance={scheme}
           style={styles.searchInput}
           accessibilityLabel="Procurar conversa"
         />

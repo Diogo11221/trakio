@@ -20,7 +20,7 @@ import { IconButton } from '@/components/Surface';
 import type { Exercise, WorkoutPlan } from '@/features/workout/data';
 import { activeSetIndex } from '@/features/workout/store';
 import { haptics } from '@/lib/haptics';
-import { colors, fonts, springs } from '@/theme/tokens';
+import { colors, fonts, springs, withAlpha } from '@/theme/tokens';
 
 const ROW_HEIGHT = 58;
 const ROW_GAP = 4;
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
     backgroundColor: colors.surface,
   },
-  rowSelected: { backgroundColor: colors.surfaceRaised, borderColor: 'rgba(212,255,0,0.5)' },
+  rowSelected: { backgroundColor: colors.surfaceRaised, borderColor: withAlpha(colors.volt, 0.5) },
   status: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
   index: {
     width: 28,

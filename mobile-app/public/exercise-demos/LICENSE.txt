@@ -1,0 +1,10 @@
+Exercise drawings in this folder
+
+Source: Everkinetic (http://everkinetic.com), https://github.com/everkinetic/data
+Licence: Creative Commons Attribution-ShareAlike 4.0 International
+         https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes made for Trakio: the white fill behind the line art was removed and the
+lines set to black, so the app can tint them for its light and dark themes; the
+files were renamed after the exercise. These adapted drawings are shared under
+the same licence (CC BY-SA 4.0).

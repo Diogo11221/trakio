@@ -54,7 +54,7 @@ export function SegmentedControl<T extends string>({
       accessibilityRole="tablist"
     >
       <Animated.View
-        style={[styles.thumb, sm ? styles.thumbSm : styles.thumbMd, stretch && styles.thumbRaised, thumbStyle]}
+        style={[styles.thumb, sm ? styles.thumbSm : styles.thumbMd, stretch && styles.thumbRaised, glass && styles.thumbGlass, thumbStyle]}
       />
       {options.map((option) => {
         const selected = option.value === value;
@@ -78,7 +78,15 @@ export function SegmentedControl<T extends string>({
               style={{
                 fontFamily: fonts.uiMedium,
                 fontSize: sm ? 11 : stretch ? 13 : 12,
-                color: selected ? (stretch ? colors.text : colors.bg) : colors.textMuted,
+                color: glass
+                  ? selected
+                    ? GLASS_INK
+                    : GLASS_MUTED
+                  : selected
+                    ? stretch
+                      ? colors.text
+                      : colors.bg
+                    : colors.textMuted,
               }}
             >
               {option.label}
@@ -90,11 +98,17 @@ export function SegmentedControl<T extends string>({
   );
 }
 
+/** The glass look sits on the dark exercise render, so it keeps dark-theme colours in both themes. */
+const GLASS_THUMB = '#F4F5F7';
+const GLASS_INK = '#0B0C0E';
+const GLASS_MUTED = '#8E95A2';
+
 const styles = StyleSheet.create({
   track: { flexDirection: 'row', borderWidth: 1, gap: 2 },
   trackSm: { padding: 3, borderRadius: 8 },
   trackMd: { padding: 3, borderRadius: 9 },
-  glass: { backgroundColor: 'rgba(0,0,0,0.5)', borderColor: colors.glassBorder },
+  glass: { backgroundColor: 'rgba(0,0,0,0.5)', borderColor: 'rgba(255,255,255,0.1)' },
+  thumbGlass: { backgroundColor: GLASS_THUMB },
   solid: { backgroundColor: colors.surface, borderColor: colors.border },
   thumb: { position: 'absolute', backgroundColor: colors.text, left: 0 },
   thumbSm: { top: 3, bottom: 3, borderRadius: 6 },

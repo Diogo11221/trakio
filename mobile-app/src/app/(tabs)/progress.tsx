@@ -6,10 +6,13 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { MuscleMap, type MuscleTag } from '@/components/MuscleMap';
 import { Reveal, Screen } from '@/components/Screen';
+import { ProgressSkeleton } from '@/components/skeletons';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { Sheet } from '@/components/Sheet';
 import { Sparkline } from '@/components/Sparkline';
 import { Card, CardRow, SectionLabel } from '@/components/Surface';
+import { RankingCard, StreakCard } from '@/features/progress/Motivation';
+import { groupRanking, weeklyStreak } from '@/features/progress/streak';
 import { useWeight } from '@/features/progress/weight';
 import { decimal } from '@/features/tools/calc';
 import { ToolGrid } from '@/features/tools/components';
@@ -17,6 +20,7 @@ import { useClientBody } from '@/features/tools/useClientBody';
 import { Stepper } from '@/features/workout/components/Stepper';
 import { exerciseLibrary } from '@/features/workout/data';
 import { maxSeries, startOfWeek, useHistory, type Session } from '@/features/workout/history';
+import { TourTarget } from '@/features/tour/Tour';
 import { haptics } from '@/lib/haptics';
 import { refreshMockData } from '@/lib/refresh';
 import { useClientProfile } from '@/state/auth';
@@ -59,7 +63,7 @@ function liftsIn(sessions: Session[], since: number, now: number): Lift[] {
     });
 }
 
-/** Sets per muscle group this week, for the 3D map tags. */
+/** Sets per muscle group this week, most worked first, for the body map. */
 function weekMuscles(sessions: Session[], weekStart: number): MuscleTag[] {
   const sets = new Map<string, number>();
   for (const s of sessions) {
@@ -71,7 +75,6 @@ function weekMuscles(sessions: Session[], weekStart: number): MuscleTag[] {
   }
   return [...sets.entries()]
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 3)
     .map(([label, count], i) => ({ label, sets: String(count), hot: i < 2 }));
 }
 
@@ -89,6 +92,12 @@ export default function Progress() {
   const since = now - rangeDays[range] * DAY;
   const lifts = liftsIn(sessions, since, now);
   const muscles = weekMuscles(sessions, startOfWeek(new Date(now)));
+  const streak = weeklyStreak(sessions, now);
+  const trainer = profile.coached ? profile.trainer : null;
+  const ranking = groupRanking(
+    { name: profile.name, photoUri: profile.photoUri, demoPerson: profile.demoPerson, streak },
+    trainer?.id,
+  );
   const weights = entries.filter((e) => e.at >= since);
   const firstWeight = weights[0]?.kg ?? profile.weightKg;
   const lastWeight = entries[entries.length - 1]?.kg ?? profile.weightKg;
@@ -97,16 +106,28 @@ export default function Progress() {
 
   return (
     <>
-      <Screen gap={16} onRefresh={refreshMockData}>
+      <Screen skeleton={<ProgressSkeleton />} loadKey="progress" gap={16} onRefresh={refreshMockData}>
         <Reveal index={0} style={styles.header}>
           <AppText variant="title">Progresso</AppText>
           <SegmentedControl options={ranges} value={range} onChange={setRange} />
         </Reveal>
 
         <Reveal index={1}>
+          <TourTarget id="progress.streak">
+            <StreakCard streak={streak} goal={profile.daysPerWeek} />
+          </TourTarget>
+        </Reveal>
+
+        {trainer && ranking.length > 1 ? (
+          <Reveal index={2}>
+            <RankingCard rows={ranking} group={`d${trainer.article} ${trainer.name.split(' ')[0]}`} />
+          </Reveal>
+        ) : null}
+
+        <Reveal index={3}>
           <MuscleMap
             title="Volume esta semana"
-            note={muscles.length > 0 ? 'Arrasta para rodar' : 'Sem treinos esta semana'}
+            note={muscles.length > 0 ? 'Séries por músculo' : 'Sem treinos esta semana'}
             muscles={muscles}
             accessibilityLabel={
               muscles.length > 0

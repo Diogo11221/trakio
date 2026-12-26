@@ -8,13 +8,14 @@ import { Chip } from '@/components/Chip';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { Reveal, Screen } from '@/components/Screen';
+import { StudentsSkeleton } from '@/components/skeletons';
 import { Card } from '@/components/Surface';
 import { AdherenceBar, StudentAvatar, StudentTagPill } from '@/features/pt/components';
 import type { Student } from '@/features/pt/data';
 import { useTrainer } from '@/features/pt/store';
 import { refreshMockData } from '@/lib/refresh';
 import { layoutGlide } from '@/theme/motion';
-import { colors, fonts } from '@/theme/tokens';
+import { colors, fonts, scheme } from '@/theme/tokens';
 
 type Filter = 'all' | 'attention' | 'new';
 
@@ -51,7 +52,7 @@ export default function Students() {
     });
 
   return (
-    <Screen
+    <Screen skeleton={<StudentsSkeleton />} loadKey="pt-students"
       gap={16}
       onRefresh={async () => {
         refresh();
@@ -73,7 +74,7 @@ export default function Students() {
           placeholder="Procurar aluno"
           placeholderTextColor={colors.textMuted}
           selectionColor={colors.volt}
-          keyboardAppearance="dark"
+          keyboardAppearance={scheme}
           style={styles.searchInput}
           accessibilityLabel="Procurar aluno"
         />

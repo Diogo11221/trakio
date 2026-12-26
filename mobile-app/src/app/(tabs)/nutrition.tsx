@@ -16,6 +16,7 @@ import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { ProgressRing, useRingSweep } from '@/components/ProgressRing';
 import { Reveal, Screen } from '@/components/Screen';
+import { NutritionSkeleton } from '@/components/skeletons';
 import { Card, CardRow, SectionLabel } from '@/components/Surface';
 import { macroLabels, type MacroKey } from '@/features/nutrition/data';
 import { AddMealSheet } from '@/features/nutrition/AddMealSheet';
@@ -24,11 +25,12 @@ import { totals } from '@/features/nutrition/foods';
 import { dayKey } from '@/lib/persist';
 import { useClientProfile } from '@/state/auth';
 import { PremiumSheet } from '@/features/nutrition/PremiumSheet';
+import { TourTarget } from '@/features/tour/Tour';
 import { formatThousands } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { useSettings } from '@/state/settings';
 import { enterRise } from '@/theme/motion';
-import { colors, fonts, springs } from '@/theme/tokens';
+import { colors, fonts, springs, withAlpha } from '@/theme/tokens';
 import { refreshMockData } from '@/lib/refresh';
 
 /** How far back the day picker goes. */
@@ -92,16 +94,18 @@ export default function Nutrition() {
 
   return (
     <>
-      <Screen
+      <Screen skeleton={<NutritionSkeleton />} loadKey="nutrition"
         gap={18}
         bottomInset={96}
         onRefresh={refreshMockData}
         overlay={
           <Animated.View entering={enterRise(380)} style={styles.fabWrap}>
-            <PressableScale onPress={openLogger} haptic="press" style={styles.fab} accessibilityLabel="Registar com IA">
-              <Icon name="cameraDark" size={18} />
-              <AppText style={styles.fabText}>Registar com IA</AppText>
-            </PressableScale>
+            <TourTarget id="nutrition.ai">
+              <PressableScale onPress={openLogger} haptic="press" style={styles.fab} accessibilityLabel="Registar com IA">
+                <Icon name="cameraDark" size={18} />
+                <AppText style={styles.fabText}>Registar com IA</AppText>
+              </PressableScale>
+            </TourTarget>
           </Animated.View>
         }
       >
@@ -126,19 +130,21 @@ export default function Nutrition() {
         </Reveal>
 
         <Reveal index={1}>
-          <Card radius={20} style={styles.summary}>
-            <ProgressRing size={108} strokeWidth={10} progress={ring} trackColor={colors.border}>
-              <AppText style={styles.remaining}>{formatThousands(Math.abs(left))}</AppText>
-              <AppText variant="overline" tone="muted" style={styles.remainingLabel}>
-                {left >= 0 ? 'restantes' : 'a mais'}
-              </AppText>
-            </ProgressRing>
-            <View style={styles.macros}>
-              {(Object.keys(macroLabels) as MacroKey[]).map((key, i) => (
-                <MacroBar key={key} label={macroLabels[key]} value={eaten[key]} goal={goal[key]} index={i} />
-              ))}
-            </View>
-          </Card>
+          <TourTarget id="nutrition.summary">
+            <Card radius={20} style={styles.summary}>
+              <ProgressRing size={108} strokeWidth={10} progress={ring} trackColor={colors.border}>
+                <AppText style={styles.remaining}>{formatThousands(Math.abs(left))}</AppText>
+                <AppText variant="overline" tone="muted" style={styles.remainingLabel}>
+                  {left >= 0 ? 'restantes' : 'a mais'}
+                </AppText>
+              </ProgressRing>
+              <View style={styles.macros}>
+                {(Object.keys(macroLabels) as MacroKey[]).map((key, i) => (
+                  <MacroBar key={key} label={macroLabels[key]} value={eaten[key]} goal={goal[key]} index={i} />
+                ))}
+              </View>
+            </Card>
+          </TourTarget>
         </Reveal>
 
         <Reveal index={2}>
@@ -279,7 +285,7 @@ const styles = StyleSheet.create({
   mealPhoto: { width: 40, height: 40, borderRadius: 10 },
   mealTitle: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   mealName: { fontSize: 15 },
-  aiTag: { borderWidth: 1, borderColor: 'rgba(212,255,0,0.45)', borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 },
+  aiTag: { borderWidth: 1, borderColor: withAlpha(colors.volt, 0.45), borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 },
   aiText: { fontFamily: fonts.mono, fontSize: 9, letterSpacing: 0.36, color: colors.volt },
   kcal: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   kcalValue: { fontFamily: fonts.monoMedium, fontSize: 15, color: colors.text },

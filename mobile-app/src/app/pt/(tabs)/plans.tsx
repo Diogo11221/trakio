@@ -7,10 +7,12 @@ import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { Reveal, Screen } from '@/components/Screen';
+import { PlansSkeleton } from '@/components/skeletons';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { Card } from '@/components/Surface';
 import { trakioTemplates, type PlanSummary } from '@/features/pt/data';
 import { useTrainer } from '@/features/pt/store';
+import { TourTarget } from '@/features/tour/Tour';
 import { haptics } from '@/lib/haptics';
 import { refreshMockData } from '@/lib/refresh';
 import { layoutGlide } from '@/theme/motion';
@@ -30,23 +32,25 @@ export default function Plans() {
   const open = (plan: PlanSummary) => router.push({ pathname: '/pt/plan/[id]', params: { id: plan.id } });
 
   return (
-    <Screen gap={16} onRefresh={refreshMockData}>
+    <Screen skeleton={<PlansSkeleton />} loadKey="pt-plans" gap={16} onRefresh={refreshMockData}>
       <Reveal index={0} style={styles.header}>
         <AppText variant="title">Planos</AppText>
-        <PressableScale
-          haptic="press"
-          onPress={() => {
-            const plan = addPlan();
-            haptics.success();
-            setTab('mine');
-            setTimeout(() => open(plan), 260);
-          }}
-          style={styles.new}
-          accessibilityRole="button"
-          accessibilityLabel="Novo plano"
-        >
-          <AppText style={styles.newText}>+  Novo</AppText>
-        </PressableScale>
+        <TourTarget id="pt.plans.new">
+          <PressableScale
+            haptic="press"
+            onPress={() => {
+              const plan = addPlan();
+              haptics.success();
+              setTab('mine');
+              setTimeout(() => open(plan), 260);
+            }}
+            style={styles.new}
+            accessibilityRole="button"
+            accessibilityLabel="Novo plano"
+          >
+            <AppText style={styles.newText}>+  Novo</AppText>
+          </PressableScale>
+        </TourTarget>
       </Reveal>
 
       <Reveal index={1}>

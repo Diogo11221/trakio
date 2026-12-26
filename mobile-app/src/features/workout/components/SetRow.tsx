@@ -7,7 +7,7 @@ import type { SetEntry } from '@/features/workout/data';
 import { NumberField } from '@/features/workout/components/NumberField';
 import { formatKg } from '@/lib/format';
 import { enterFade } from '@/theme/motion';
-import { colors, fonts, radii } from '@/theme/tokens';
+import { colors, fonts, radii, withAlpha } from '@/theme/tokens';
 
 export const SET_COLUMNS = { set: 28, previous: 86, reps: 56, check: 30 } as const;
 
@@ -100,5 +100,5 @@ const styles = StyleSheet.create({
   logged: { fontFamily: fonts.monoMedium, fontSize: 15, color: colors.textSoft, fontVariant: ['tabular-nums'] },
   pendingText: { color: colors.textFaint },
   checkSlot: { alignItems: 'center', justifyContent: 'center', height: 30 },
-  checkRing: { width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: 'rgba(212,255,0,0.8)' },
+  checkRing: { width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: withAlpha(colors.volt, 0.8) },
 });

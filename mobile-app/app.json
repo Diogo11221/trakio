@@ -6,9 +6,12 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "trakio",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/images/icon.png",
+      "icon": {
+        "light": "./assets/images/icon-light.png",
+        "dark": "./assets/images/icon.png"
+      },
       "supportsTablet": false,
       "bundleIdentifier": "pt.trakio.app"
     },
@@ -30,9 +33,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0B0C0E",
+          "backgroundColor": "#F4F5F7",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 120
+          "imageWidth": 120,
+          "dark": {
+            "backgroundColor": "#0B0C0E"
+          }
         }
       ],
       "expo-font",
@@ -50,7 +56,8 @@
           "photosPermission": "O Trakio usa as tuas fotografias para as enviares ao teu PT ou aluno.",
           "cameraPermission": "O Trakio usa a câmara para fotografares refeições e enviares fotos ao teu PT ou aluno."
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,

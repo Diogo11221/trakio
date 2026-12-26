@@ -31,7 +31,7 @@ import { BandScale, InputCard, MeasureRow, Note, ResultCard, ShareBar } from '@/
 import { goalLabel, type BodyData, type ToolId } from '@/features/tools/data';
 import { formatThousands } from '@/lib/format';
 import { layoutGlide } from '@/theme/motion';
-import { colors, fonts } from '@/theme/tokens';
+import { colors, fonts, withAlpha } from '@/theme/tokens';
 
 export type ToolViewProps = {
   initial: BodyData;
@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     overflow: 'hidden',
   },
-  glassFill: { height: '70%', backgroundColor: 'rgba(212,255,0,0.75)' },
+  glassFill: { height: '70%', backgroundColor: withAlpha(colors.volt, 0.75) },
 
   barbell: { height: 130, marginTop: 14, flexDirection: 'row', alignItems: 'center' },
   collar: { width: 10, height: 34, borderRadius: 3, backgroundColor: colors.borderStrong },

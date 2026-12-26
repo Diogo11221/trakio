@@ -11,7 +11,9 @@ import Animated, {
 
 import { AppText } from '@/components/AppText';
 import { Icon, type IconName } from '@/components/Icon';
+import { TourTarget } from '@/features/tour/Tour';
 import { haptics } from '@/lib/haptics';
+import { useBottomStrip } from '@/lib/iosWebApp';
 import { colors, fonts } from '@/theme/tokens';
 
 export type TabItems = Record<string, { label: string; icon: IconName }>;
@@ -40,6 +42,19 @@ export function TabBar({
   insets,
   items,
 }: BottomTabBarProps & { items: TabItems }) {
+  const strip = useBottomStrip();
+
+  // Installed iPhone app: when iOS leaves a strip below the page, paint it like the bar so the bar reaches
+  // the bottom edge. (The home indicator margin comes from IosWebAppInsets.)
+  useEffect(() => {
+    if (!strip) return;
+    const html = document.documentElement;
+    html.style.backgroundColor = colors.tabBarSolid;
+    return () => {
+      html.style.backgroundColor = '';
+    };
+  }, [strip]);
+
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
       {Platform.OS === 'ios' ? (
@@ -51,8 +66,8 @@ export function TabBar({
         if (!tab) return null;
         const focused = index === state.index;
         return (
+          <TourTarget key={route.key} id={`tab.${route.name}`} style={styles.tabSlot}>
           <TabButton
-            key={route.key}
             label={tab.label}
             icon={tab.icon}
             focused={focused}
@@ -64,6 +79,7 @@ export function TabBar({
               }
             }}
           />
+          </TourTarget>
         );
       })}
     </View>
@@ -115,6 +131,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   tint: { backgroundColor: colors.tabBar },
+  tabSlot: { flex: 1 },
   tab: { flex: 1, alignItems: 'center', gap: 4 },
   label: { fontFamily: fonts.uiMedium, fontSize: 10 },
 });

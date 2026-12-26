@@ -1,51 +1,87 @@
-import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import { useMemo, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Body, { type ExtendedBodyPart, type Slug } from 'react-native-body-highlighter';
 
 import { AppText } from '@/components/AppText';
-import { Icon } from '@/components/Icon';
-import { haptics } from '@/lib/haptics';
-import { colors, fonts, springs } from '@/theme/tokens';
+import { colors, fonts, withAlpha } from '@/theme/tokens';
 
 export type MuscleTag = { label: string; sets: string; hot: boolean };
 
+/** Muscle groups as the exercise library names them ("Peito", "Costas"…). */
+type Group = 'Peito' | 'Costas' | 'Ombros' | 'Braços' | 'Pernas';
+
 type MuscleMapProps = {
   title: string;
-  /** Right-hand note in the header, e.g. "Arrasta para rodar". */
+  /** Right-hand note in the header. */
   note: string;
+  /** Height of the two figures. */
   height?: number;
+  /** Sets per muscle group this week, most worked first. Groups left out stay unlit. */
   muscles?: MuscleTag[];
   accessibilityLabel: string;
 };
 
-/** Weekly volume on the anatomical render — drag to turn it in perspective. */
-export function MuscleMap({ title, note, height = 250, muscles, accessibilityLabel }: MuscleMapProps) {
-  const turn = useSharedValue(0);
-  const offset = useSharedValue(0);
+const card = colors.viewport3d;
+/** Muscles nobody trained this week. */
+const unlit = colors.muscleUnlit;
 
-  const pan = usePanGesture({
-    activeOffsetX: [-8, 8],
-    failOffsetY: [-14, 14],
-    onActivate: () => {
-      'worklet';
-      offset.set(turn.get());
-      scheduleOnRN(haptics.tick);
-    },
-    onUpdate: (e) => {
-      'worklet';
-      turn.set(Math.max(-40, Math.min(40, offset.get() + e.translationX * 0.25)));
-    },
-    onFinalize: () => {
-      'worklet';
-      turn.set(withSpring(0, springs.gentle));
-    },
-  });
+/** The anatomy drawing's muscles for each group the exercise library uses. */
+const SLUGS: Record<Group, Slug[]> = {
+  Peito: ['chest'],
+  Costas: ['upper-back', 'lower-back', 'trapezius'],
+  Ombros: ['deltoids'],
+  Braços: ['biceps', 'triceps', 'forearm'],
+  Pernas: ['quadriceps', 'hamstring', 'gluteal', 'calves', 'adductors', 'tibialis'],
+};
+const GROUP_OF = new Map<string, Group>(
+  (Object.entries(SLUGS) as [Group, Slug[]][]).flatMap(([group, slugs]) => slugs.map((slug) => [slug, group] as const)),
+);
 
-  const renderStyle = useAnimatedStyle(() => ({
-    transform: [{ perspective: 700 }, { rotateY: `${turn.get()}deg` }, { translateX: turn.get() * 0.6 }],
-  }));
+/** Drawn but never lit: a quiet frame around the muscles that count. */
+const FRAME: Slug[] = ['head', 'hair', 'neck', 'hands', 'feet', 'knees', 'ankles', 'abs', 'obliques'];
+const frameFill = colors.muscleFrame;
+
+const volt = (alpha: number) => withAlpha(colors.volt, Number(alpha.toFixed(2)));
+
+/**
+ * Weekly volume on the body: an anatomical front and back drawing, brighter the
+ * more sets a group got, and the groups listed with their sets. Tapping a group (on the body
+ * or in the list) singles it out.
+ */
+export function MuscleMap({ title, note, height = 320, muscles = [], accessibilityLabel }: MuscleMapProps) {
+  const sets = useMemo(() => new Map(muscles.map((m) => [m.label, Number(m.sets) || 0])), [muscles]);
+  const max = Math.max(0, ...sets.values());
+  const [selected, setSelected] = useState<string | null>(null);
+  const picked = selected && sets.get(selected) ? selected : null;
+
+  const fillFor = (group: Group) => {
+    const count = sets.get(group) ?? 0;
+    if (count === 0 || max === 0) return unlit;
+    const alpha = 0.32 + 0.68 * (count / max);
+    if (!picked) return volt(alpha);
+    return group === picked ? volt(1) : volt(alpha * 0.3);
+  };
+  const data: ExtendedBodyPart[] = (Object.entries(SLUGS) as [Group, Slug[]][]).flatMap(([group, slugs]) =>
+    slugs.map((slug) => ({ slug, styles: { fill: fillFor(group), stroke: card, strokeWidth: 1.5 } })),
+  );
+  for (const slug of FRAME) data.push({ slug, styles: { fill: frameFill, stroke: card, strokeWidth: 1.5 } });
+  const scale = height / 400;
+  const body = (side: 'front' | 'back') => (
+    <Body
+      data={data}
+      side={side}
+      scale={scale}
+      border={colors.muscleOutline}
+      defaultFill={frameFill}
+      defaultStroke={card}
+      defaultStrokeWidth={1.5}
+      onBodyPartPress={(part) => {
+        const group = part.slug && GROUP_OF.get(part.slug);
+        if (group) pick(group);
+      }}
+    />
+  );
+  const pick = (group: string) => setSelected((current) => (current === group || !sets.get(group) ? null : group));
 
   return (
     <View style={styles.map}>
@@ -55,25 +91,53 @@ export function MuscleMap({ title, note, height = 250, muscles, accessibilityLab
           {note}
         </AppText>
       </View>
-      <GestureDetector gesture={pan}>
-        <Animated.View style={[{ height }, renderStyle]}>
-          <Image
-            source={require('@/assets/figma/muscle-map.jpg')}
-            style={StyleSheet.absoluteFill}
-            contentFit="contain"
-            accessibilityLabel={accessibilityLabel}
-          />
-        </Animated.View>
-      </GestureDetector>
-      {muscles ? (
-        <View style={styles.muscles}>
-          {muscles.map((m) => (
-            <View key={m.label} style={styles.muscle}>
-              {m.hot ? <Icon name="dotVolt" size={6} /> : null}
-              <AppText style={[styles.muscleLabel, !m.hot && { color: colors.textMuted }]}>{m.label}</AppText>
-              <AppText style={[styles.muscleSets, !m.hot && { color: colors.textMuted }]}>{m.sets}</AppText>
-            </View>
-          ))}
+
+      <View style={styles.figures} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel}>
+        <View style={styles.figure}>
+          {body('front')}
+          <AppText variant="caption" tone="muted" style={{ marginTop: -Math.round(height * 0.055) }}>
+            Frente
+          </AppText>
+        </View>
+        <View style={styles.figure}>
+          {body('back')}
+          <AppText variant="caption" tone="muted" style={{ marginTop: -Math.round(height * 0.055) }}>
+            Costas
+          </AppText>
+        </View>
+      </View>
+
+      {muscles.length > 0 ? (
+        <View style={styles.list}>
+          {muscles.map((m) => {
+            const count = sets.get(m.label) ?? 0;
+            const on = picked === m.label;
+            const faded = picked !== null && !on;
+            return (
+              <Pressable
+                key={m.label}
+                onPress={() => pick(m.label)}
+                style={[styles.row, on && styles.rowOn]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={`${m.label}, ${m.sets} séries`}
+              >
+                <AppText style={[styles.rowLabel, faded && styles.faded]}>{m.label}</AppText>
+                <View style={styles.track}>
+                  <View
+                    style={[
+                      styles.bar,
+                      { width: `${max ? Math.max(6, (count / max) * 100) : 0}%`, opacity: faded ? 0.3 : 1 },
+                    ]}
+                  />
+                </View>
+                <AppText style={[styles.rowSets, faded && styles.faded]}>
+                  {m.sets}
+                  <AppText style={styles.rowUnit}> séries</AppText>
+                </AppText>
+              </Pressable>
+            );
+          })}
         </View>
       ) : null}
     </View>
@@ -82,7 +146,7 @@ export function MuscleMap({ title, note, height = 250, muscles, accessibilityLab
 
 const styles = StyleSheet.create({
   map: {
-    backgroundColor: colors.viewport3d,
+    backgroundColor: card,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 20,
@@ -96,18 +160,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   title: { fontFamily: fonts.uiSemiBold, fontSize: 15, color: colors.text },
-  muscles: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 16 },
-  muscle: {
+  figures: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 4,
+    paddingTop: 12,
+    paddingBottom: 14,
+  },
+  figure: { alignItems: 'center' },
+  list: { paddingHorizontal: 10, paddingBottom: 12, gap: 2 },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(0,0,0,0.3)',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    gap: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    borderRadius: 10,
   },
-  muscleLabel: { fontFamily: fonts.uiMedium, fontSize: 12, color: colors.text },
-  muscleSets: { fontFamily: fonts.mono, fontSize: 11, color: colors.text },
+  rowOn: { backgroundColor: withAlpha(colors.volt, 0.07) },
+  rowLabel: { width: 64, fontFamily: fonts.uiMedium, fontSize: 13, color: colors.text },
+  track: { flex: 1, height: 6, borderRadius: 3, backgroundColor: unlit, overflow: 'hidden' },
+  bar: { height: 6, borderRadius: 3, backgroundColor: colors.volt },
+  rowSets: { minWidth: 64, textAlign: 'right', fontFamily: fonts.mono, fontSize: 13, color: colors.text },
+  rowUnit: { fontFamily: fonts.ui, fontSize: 11, color: colors.textMuted },
+  faded: { color: colors.textMuted },
 });

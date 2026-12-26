@@ -16,7 +16,7 @@ import { trainers, type Package, type Trainer } from '@/features/marketplace/dat
 import { haptics } from '@/lib/haptics';
 import { recordPayment } from '@/lib/ledger';
 import { useAuth } from '@/state/auth';
-import { colors, fonts, pagePadding } from '@/theme/tokens';
+import { colors, fonts, pagePadding, withAlpha } from '@/theme/tokens';
 
 function priceLabel(pkg: Package) {
   return pkg.period === 'mês' ? `${pkg.price} €/mês` : `${pkg.price} €`;
@@ -111,7 +111,7 @@ export default function TrainerProfile() {
       </ScrollView>
 
       <LinearGradient
-        colors={['rgba(11,12,14,0)', colors.bg, colors.bg]}
+        colors={[withAlpha(colors.bg, 0), colors.bg, colors.bg]}
         locations={[0, 0.25, 1]}
         style={[styles.bottom, { paddingBottom: insets.bottom + 10 }]}
       >

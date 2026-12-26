@@ -1,3 +1,4 @@
+import type { MuscleTag } from '@/components/MuscleMap';
 import type { Person } from '@/components/Portrait';
 
 /** Mock data for the trainer app until backend-core exposes it — values match Figma "05 · App · PT". */
@@ -28,6 +29,8 @@ export type Student = {
   stats?: { workouts: string; maxLoad: string; maxLoadChange: string; maxLoadLabel: string; readiness: number };
   ai?: { title: string; body: string; action: string };
   volumeNote?: string;
+  /** Sets per muscle group this week, most worked first. */
+  volume?: MuscleTag[];
 };
 
 const demoStudents: (Omit<Student, 'id' | 'person'> & { id: Person })[] = [
@@ -50,6 +53,12 @@ const demoStudents: (Omit<Student, 'id' | 'person'> & { id: Person })[] = [
       action: 'Aplicar semana leve',
     },
     volumeNote: 'Dorsais abaixo do alvo',
+    volume: [
+      { label: 'Peito', sets: '14', hot: true },
+      { label: 'Ombros', sets: '10', hot: true },
+      { label: 'Braços', sets: '8', hot: false },
+      { label: 'Costas', sets: '4', hot: false },
+    ],
   },
   {
     id: 'ana',
@@ -70,6 +79,11 @@ const demoStudents: (Omit<Student, 'id' | 'person'> & { id: Person })[] = [
       action: 'Enviar treino em casa',
     },
     volumeNote: 'Pernas abaixo do alvo',
+    volume: [
+      { label: 'Costas', sets: '9', hot: true },
+      { label: 'Peito', sets: '6', hot: true },
+      { label: 'Pernas', sets: '4', hot: false },
+    ],
   },
   {
     id: 'joao',
@@ -90,6 +104,11 @@ const demoStudents: (Omit<Student, 'id' | 'person'> & { id: Person })[] = [
       action: 'Aplicar variação',
     },
     volumeNote: 'Costas no alvo',
+    volume: [
+      { label: 'Costas', sets: '16', hot: true },
+      { label: 'Pernas', sets: '12', hot: true },
+      { label: 'Ombros', sets: '5', hot: false },
+    ],
   },
   {
     id: 'carla',
@@ -144,7 +163,7 @@ const demoStudents: (Omit<Student, 'id' | 'person'> & { id: Person })[] = [
 export const students: Student[] = demoStudents.map((s) => ({ ...s, person: s.id }));
 
 export const agenda = [
-  { id: 'a1', time: '10:00', title: 'Sessão online · Sofia Lopes', detail: 'Videochamada · 45 min', live: true, student: 'sofia' as Person },
+  { id: 'a1', time: '10:00', title: 'Sessão online · Sofia Lopes', detail: 'Online · 45 min', live: true, student: 'sofia' as Person },
   { id: 'a2', time: '18:30', title: 'Avaliação inicial · Tomás Silva', detail: 'Ginásio de Alvalade', live: false, student: 'tomas' as Person },
 ];
 
@@ -173,9 +192,17 @@ export type PlanExercise = {
   repsMax: number;
   restSeconds: number;
   note: string;
+  /** Drawing the student sees, from the exercise library (src/features/workout/demos.ts). */
+  demoId?: string | null;
 };
 
-export type PlanDay = { id: string; label: string; exercises: PlanExercise[] };
+export type PlanDay = {
+  id: string;
+  label: string;
+  exercises: PlanExercise[];
+  /** Cover photo the student sees on Hoje (src/features/workout/photos.ts). */
+  photoId?: string | null;
+};
 
 export function createPlanDays(): PlanDay[] {
   return [
@@ -220,15 +247,6 @@ export function createPlanDays(): PlanDay[] {
     },
   ];
 }
-
-export const exerciseLibrary = [
-  'Supino com halteres',
-  'Flexões',
-  'Desenvolvimento militar',
-  'Tríceps na corda',
-  'Face pull',
-  'Afundos',
-];
 
 export type Payment = { id: string; student: string; person?: Person; photoUri?: string | null; name: string; pack: string; amount: number };
 

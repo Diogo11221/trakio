@@ -20,7 +20,7 @@ import { useTrainer } from '@/features/pt/store';
 import { ToolGrid } from '@/features/tools/components';
 import { haptics } from '@/lib/haptics';
 import { layoutGlide } from '@/theme/motion';
-import { colors, fonts, pagePadding } from '@/theme/tokens';
+import { colors, fonts, pagePadding, withAlpha } from '@/theme/tokens';
 
 /** PT · Aluno. */
 export default function StudentDetail() {
@@ -133,8 +133,9 @@ export default function StudentDetail() {
           <Reveal index={3}>
             <MuscleMap
               title="Volume desta semana"
-              note={student.volumeNote ?? 'Arrasta para rodar'}
-              height={170}
+              note={student.volumeNote ?? (student.volume ? 'Séries por músculo' : 'Sem treinos esta semana')}
+              height={280}
+              muscles={student.volume}
               accessibilityLabel={`Mapa muscular de ${student.name}`}
             />
           </Reveal>
@@ -157,7 +158,7 @@ export default function StudentDetail() {
       </ScrollView>
 
       <LinearGradient
-        colors={['rgba(11,12,14,0)', colors.bg, colors.bg]}
+        colors={[withAlpha(colors.bg, 0), colors.bg, colors.bg]}
         locations={[0, 0.3, 1]}
         style={[styles.bottom, { paddingBottom: insets.bottom + 10 }]}
       >

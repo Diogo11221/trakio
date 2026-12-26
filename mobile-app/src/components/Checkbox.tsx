@@ -5,7 +5,9 @@ import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTimin
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { haptics } from '@/lib/haptics';
-import { colors } from '@/theme/tokens';
+import { colors, withAlpha } from '@/theme/tokens';
+
+const voltClear = withAlpha(colors.volt, 0);
 
 /** Explicit acknowledgement before a destructive or paid action. */
 export function Checkbox({ checked, onToggle, label }: { checked: boolean; onToggle: () => void; label: string }) {
@@ -14,7 +16,7 @@ export function Checkbox({ checked, onToggle, label }: { checked: boolean; onTog
     on.set(withTiming(checked ? 1 : 0, { duration: 180 }));
   }, [checked, on]);
   const boxStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(on.get(), [0, 1], ['rgba(212,255,0,0)', colors.volt]),
+    backgroundColor: interpolateColor(on.get(), [0, 1], [voltClear, colors.volt]),
     borderColor: interpolateColor(on.get(), [0, 1], [colors.borderStrong, colors.volt]),
   }));
   const tickStyle = useAnimatedStyle(() => ({ transform: [{ scale: Math.max(0, on.get()) }], opacity: on.get() }));

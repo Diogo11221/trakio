@@ -24,7 +24,7 @@ import { useChat } from '@/state/chat';
 import { formatThousands } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { enterRise } from '@/theme/motion';
-import { colors, fonts, pagePadding } from '@/theme/tokens';
+import { colors, fonts, pagePadding, withAlpha } from '@/theme/tokens';
 
 const feelings: { value: NonNullable<WorkoutState['feeling']>; label: string }[] = [
   { value: 'easy', label: 'Fácil' },
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     gap: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    borderColor: 'rgba(212,255,0,0.4)',
+    borderColor: withAlpha(colors.volt, 0.4),
   },
   trophy: {
     width: 48,

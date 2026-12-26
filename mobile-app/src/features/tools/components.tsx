@@ -16,7 +16,7 @@ import { type Band } from '@/features/tools/calc';
 import { toolIds, toolInfo, toolPreview, type BodyData, type ToolId } from '@/features/tools/data';
 import { haptics } from '@/lib/haptics';
 import { easeOut } from '@/theme/motion';
-import { colors, durations, fonts, radii } from '@/theme/tokens';
+import { colors, durations, fonts, radii, scheme } from '@/theme/tokens';
 
 // ── Inputs ──────────────────────────────────────────────────────────────────
 
@@ -90,7 +90,7 @@ export function MeasureRow({ label, value, unit, onChange, min, max, decimals = 
             }}
             keyboardType={decimals ? 'decimal-pad' : 'number-pad'}
             selectTextOnFocus
-            keyboardAppearance="dark"
+            keyboardAppearance={scheme}
             selectionColor={colors.volt}
             maxLength={5}
             accessibilityLabel={`${label} em ${unit}`}

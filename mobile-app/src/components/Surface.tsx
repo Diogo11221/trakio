@@ -4,7 +4,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Icon, type IconName } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
-import { colors, fonts, radii } from '@/theme/tokens';
+import { colors, fonts, radii, withAlpha } from '@/theme/tokens';
 
 /** Surface card: #14161A fill, 1 pt #23262E border. */
 export function Card({
@@ -53,7 +53,7 @@ export function Pill({ label, tone = 'neutral' }: { label: string; tone?: PillTo
 
 const pillTones: Record<PillTone, ViewStyle> = {
   neutral: { backgroundColor: colors.surface, borderColor: colors.border },
-  volt: { backgroundColor: colors.surface, borderColor: 'rgba(212,255,0,0.45)' },
+  volt: { backgroundColor: colors.surface, borderColor: withAlpha(colors.volt, 0.45) },
   raised: { backgroundColor: colors.surfaceRaised, borderColor: colors.borderStrong },
 };
 

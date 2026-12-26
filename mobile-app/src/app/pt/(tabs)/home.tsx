@@ -2,17 +2,19 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { showAlert } from '@/lib/alert';
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { Avatar } from '@/components/Avatar';
 import { PressableScale } from '@/components/PressableScale';
 import { Reveal, Screen } from '@/components/Screen';
+import { TrainerHomeSkeleton } from '@/components/skeletons';
 import { Card, CardRow } from '@/components/Surface';
 import { AccountSheet } from '@/features/pt/AccountSheet';
 import { SectionHeader, StatStrip, StudentAvatar } from '@/features/pt/components';
 import { agenda, months } from '@/features/pt/data';
 import { useTrainer } from '@/features/pt/store';
+import { useFirstRunTutorial } from '@/features/tutorial/seen';
+import { TourTarget } from '@/features/tour/Tour';
 import { formatToday, greeting } from '@/lib/format';
 import { refreshMockData } from '@/lib/refresh';
 import { firstName, useTrainerProfile } from '@/state/auth';
@@ -22,6 +24,7 @@ import { colors, fonts } from '@/theme/tokens';
 export default function TrainerHome() {
   const now = new Date();
   const profile = useTrainerProfile();
+  useFirstRunTutorial('trainer');
   const { aiDecisions, students, hiredThisMonth } = useTrainer();
   const [accountOpen, setAccountOpen] = useState(false);
   // Once the trainer acts on an AI suggestion, the student leaves this list.
@@ -29,7 +32,7 @@ export default function TrainerHome() {
 
   return (
     <>
-      <Screen gap={16} onRefresh={refreshMockData}>
+      <Screen skeleton={<TrainerHomeSkeleton />} loadKey="pt-home" gap={16} onRefresh={refreshMockData}>
         <Reveal index={0} style={styles.header}>
           <View style={styles.headerText}>
             <AppText variant="small" tone="muted">
@@ -39,19 +42,23 @@ export default function TrainerHome() {
               {greeting(now)}, {firstName(profile.name)}
             </AppText>
           </View>
-          <PressableScale onPress={() => setAccountOpen(true)} accessibilityLabel="Conta">
-            <Avatar photoUri={profile.photoUri} demoPerson={profile.demoPerson} size={42} name={profile.name} />
-          </PressableScale>
+          <TourTarget id="pt.home.account">
+            <PressableScale onPress={() => setAccountOpen(true)} accessibilityLabel="Conta">
+              <Avatar photoUri={profile.photoUri} demoPerson={profile.demoPerson} size={42} name={profile.name} />
+            </PressableScale>
+          </TourTarget>
         </Reveal>
 
         <Reveal index={1}>
-          <StatStrip
-            stats={[
-              { value: String(students.length), label: 'alunos ativos' },
-              { value: String(attention.length), label: 'com alertas', dot: attention.length > 0 },
-              { value: `${months[0].received + hiredThisMonth}€`, label: 'este mês' },
-            ]}
-          />
+          <TourTarget id="pt.home.stats">
+            <StatStrip
+              stats={[
+                { value: String(students.length), label: 'alunos ativos' },
+                { value: String(attention.length), label: 'com alertas', dot: attention.length > 0 },
+                { value: `${months[0].received + hiredThisMonth}€`, label: 'este mês' },
+              ]}
+            />
+          </TourTarget>
         </Reveal>
 
         <Reveal index={2}>
@@ -63,36 +70,38 @@ export default function TrainerHome() {
         </Reveal>
 
         <Reveal index={3}>
-          <Card>
-            {attention.length === 0 ? (
-              <View style={styles.empty}>
-                <Icon name="checkVolt" size={16} />
-                <AppText variant="small" tone="muted">
-                  Está tudo em dia. Nenhum aluno precisa de atenção.
-                </AppText>
-              </View>
-            ) : (
-              attention.map((student, i) => (
-                <PressableScale
-                  key={student.id}
-                  onPress={() => router.push({ pathname: '/pt/student/[id]', params: { id: student.id } })}
-                  pressedScale={0.99}
-                  accessibilityLabel={`${student.name}: ${student.alert}`}
-                >
-                  <CardRow last={i === attention.length - 1} style={styles.row}>
-                    <StudentAvatar student={student} size={40} />
-                    <View style={styles.flex}>
-                      <AppText style={styles.name}>{student.name}</AppText>
-                      <AppText variant="caption" tone="muted" numberOfLines={1}>
-                        {student.alert}
-                      </AppText>
-                    </View>
-                    <Icon name="chevronRightFaint" size={14} />
-                  </CardRow>
-                </PressableScale>
-              ))
-            )}
-          </Card>
+          <TourTarget id="pt.home.attention">
+            <Card>
+              {attention.length === 0 ? (
+                <View style={styles.empty}>
+                  <Icon name="checkVolt" size={16} />
+                  <AppText variant="small" tone="muted">
+                    Está tudo em dia. Nenhum aluno precisa de atenção.
+                  </AppText>
+                </View>
+              ) : (
+                attention.map((student, i) => (
+                  <PressableScale
+                    key={student.id}
+                    onPress={() => router.push({ pathname: '/pt/student/[id]', params: { id: student.id } })}
+                    pressedScale={0.99}
+                    accessibilityLabel={`${student.name}: ${student.alert}`}
+                  >
+                    <CardRow last={i === attention.length - 1} style={styles.row}>
+                      <StudentAvatar student={student} size={40} />
+                      <View style={styles.flex}>
+                        <AppText style={styles.name}>{student.name}</AppText>
+                        <AppText variant="caption" tone="muted" numberOfLines={1}>
+                          {student.alert}
+                        </AppText>
+                      </View>
+                      <Icon name="chevronRightFaint" size={14} />
+                    </CardRow>
+                  </PressableScale>
+                ))
+              )}
+            </Card>
+          </TourTarget>
         </Reveal>
 
         <Reveal index={4}>
@@ -110,24 +119,15 @@ export default function TrainerHome() {
                     {item.detail}
                   </AppText>
                 </View>
-                {item.live ? (
+                {item.live && item.student ? (
                   <PressableScale
-                    haptic="press"
-                    onPress={() =>
-                      showAlert(
-                        'Videochamada',
-                        'As videochamadas chegam com o backend. Por agora, combina a chamada pelo chat.',
-                        [
-                          { text: 'Fechar', style: 'cancel' },
-                          { text: 'Abrir conversa', onPress: () => item.student && router.push({ pathname: '/pt/chat/[id]', params: { id: item.student } }) },
-                        ],
-                      )
-                    }
+                    haptic="tap"
+                    onPress={() => router.push({ pathname: '/pt/chat/[id]', params: { id: item.student! } })}
                     style={styles.join}
                     accessibilityRole="button"
-                    accessibilityLabel="Entrar na videochamada"
+                    accessibilityLabel="Abrir conversa"
                   >
-                    <AppText style={styles.joinText}>Entrar</AppText>
+                    <AppText style={styles.joinText}>Mensagem</AppText>
                   </PressableScale>
                 ) : (
                   <Icon name="chevronRightFaint" size={14} />

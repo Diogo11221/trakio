@@ -20,6 +20,7 @@ import { showAlert } from '@/lib/alert';
 import { keepPhoto } from '@/lib/photo';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { Mascot, type MascotMood } from '@/components/Mascot';
 import { PressableScale } from '@/components/PressableScale';
 import { IconButton } from '@/components/Surface';
 import { slotForHour, slots, useDiary } from '@/features/nutrition/diary';
@@ -28,14 +29,16 @@ import { formatTimeOfDay } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { dayKey, newId } from '@/lib/persist';
 import { enterRise, layoutGlide } from '@/theme/motion';
-import { colors, durations, fonts, pagePadding } from '@/theme/tokens';
+import { colors, durations, fonts, pagePadding, withAlpha, scheme } from '@/theme/tokens';
+
+const voltHalf = withAlpha(colors.volt, 0.5);
 
 const GRAM_STEP = 5;
 const STEP_DISTANCE = 10;
 
 type Bubble =
   | { id: string; from: 'user'; text: string | null; photoUri: string | null; time: string }
-  | { id: string; from: 'ai'; text: string };
+  | { id: string; from: 'ai'; text: string; mood: MascotMood };
 
 /**
  * Cliente · Registar refeição com IA (Premium) — write (or dictate) what you
@@ -49,7 +52,12 @@ export default function MealLog() {
   const { addMeal } = useDiary();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [bubbles, setBubbles] = useState<Bubble[]>([
-    { id: 'hello', from: 'ai', text: 'Diz-me o que comeste — por exemplo “2 ovos, 150 g de frango, arroz e salada”. Também podes juntar uma foto.' },
+    {
+      id: 'hello',
+      from: 'ai',
+      text: 'Diz-me o que comeste — por exemplo “2 ovos, 150 g de frango, arroz e salada”. Também podes juntar uma foto.',
+      mood: 'idle',
+    },
   ]);
   const [foods, setFoods] = useState<FoodItem[]>([]);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
@@ -66,12 +74,12 @@ export default function MealLog() {
   const scrollDown = () => setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 80);
 
   /** The "AI" answers after a beat, like a reply. */
-  const reply = (text: string, after: () => void = () => undefined) => {
+  const reply = (text: string, after: () => void = () => undefined, mood: MascotMood = 'idle') => {
     setThinking(true);
     scrollDown();
     pending.current = setTimeout(() => {
       setThinking(false);
-      setBubbles((b) => [...b, { id: newId('ai'), from: 'ai', text }]);
+      setBubbles((b) => [...b, { id: newId('ai'), from: 'ai', text, mood }]);
       after();
       haptics.tick();
       scrollDown();
@@ -86,7 +94,11 @@ export default function MealLog() {
     setBubbles((b) => [...b, { id: newId('me'), from: 'user', text, photoUri: null, time: formatTimeOfDay(new Date()) }]);
     const { items, unknown } = parseMeal(text);
     if (items.length === 0) {
-      reply('Não reconheci nenhum alimento. Experimenta palavras simples como “frango”, “arroz”, “pão” ou “iogurte”.');
+      reply(
+        'Não reconheci nenhum alimento. Experimenta palavras simples como “frango”, “arroz”, “pão” ou “iogurte”.',
+        undefined,
+        'unsure',
+      );
       return;
     }
     let merged = foods;
@@ -96,8 +108,10 @@ export default function MealLog() {
         : [...merged, item];
     }
     const extra = unknown.length > 0 ? ` Não reconheci: ${unknown.join(', ')}.` : '';
-    reply(`Identifiquei ${merged.length} ${merged.length === 1 ? 'alimento' : 'alimentos'}. Confirma as quantidades antes de gravar.${extra}`, () =>
-      setFoods(merged),
+    reply(
+      `Identifiquei ${merged.length} ${merged.length === 1 ? 'alimento' : 'alimentos'}. Confirma as quantidades antes de gravar.${extra}`,
+      () => setFoods(merged),
+      'happy',
     );
   };
 
@@ -127,9 +141,6 @@ export default function MealLog() {
       { text: 'Cancelar', style: 'cancel' },
     ]);
 
-  const voice = () =>
-    showAlert('Registo por voz', 'Chega com o servidor de IA. Por agora, usa o microfone do teclado para ditar a refeição.');
-
   const setGrams = (id: string, delta: number) =>
     setFoods((list) => list.map((f) => (f.id === id ? { ...f, grams: Math.max(0, f.grams + delta * GRAM_STEP) } : f)));
 
@@ -149,6 +160,16 @@ export default function MealLog() {
     router.back();
   };
 
+  const lastAi = [...bubbles].reverse().find((b) => b.from === 'ai');
+  const heroMood: MascotMood = thinking ? 'thinking' : lastAi?.from === 'ai' ? lastAi.mood : 'idle';
+  const heroLine = thinking
+    ? 'A ver o que comeste…'
+    : heroMood === 'happy'
+      ? 'Já fiz as contas. Confirma e grava.'
+      : heroMood === 'unsure'
+        ? 'Hmm, não percebi bem. Tenta de outra forma.'
+        : 'O teu assistente de refeições. Eu faço as contas por ti.';
+
   const slotName = slots.find((s) => s.id === slotForHour(new Date().getHours()))?.name ?? 'Refeição';
 
   return (
@@ -164,6 +185,15 @@ export default function MealLog() {
       </View>
 
       <ScrollView ref={scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardDismissMode="interactive">
+        <View style={styles.hero}>
+          <Mascot size={92} mood={heroMood} />
+          <View style={styles.heroText}>
+            <AppText style={styles.heroName}>Grão</AppText>
+            <AppText variant="caption" tone="muted">
+              {heroLine}
+            </AppText>
+          </View>
+        </View>
         {bubbles.map((bubble) =>
           bubble.from === 'user' ? (
             <Animated.View key={bubble.id} entering={enterRise(0)} style={styles.userMessage}>
@@ -180,7 +210,7 @@ export default function MealLog() {
           ) : (
             <Animated.View key={bubble.id} entering={FadeIn.duration(260)} style={styles.aiMessage}>
               <View style={styles.aiAvatar}>
-                <View style={styles.aiAvatarDot} />
+                <Mascot size={30} mood={bubble.mood} still />
               </View>
               <AppText variant="label" style={[styles.aiText, styles.flex]}>
                 {bubble.text}
@@ -192,7 +222,7 @@ export default function MealLog() {
         {thinking ? (
           <View style={styles.aiMessage}>
             <View style={styles.aiAvatar}>
-              <View style={styles.aiAvatarDot} />
+              <Mascot size={30} mood="thinking" still />
             </View>
             <TypingDots />
           </View>
@@ -282,12 +312,11 @@ export default function MealLog() {
             placeholder="Escreve o que comeste"
             placeholderTextColor={colors.textMuted}
             selectionColor={colors.volt}
-            keyboardAppearance="dark"
+            keyboardAppearance={scheme}
             style={styles.inputText}
             accessibilityLabel="O que comeste?"
           />
           <IconButton icon="camera" size={34} iconSize={18} onPress={pickPhoto} accessibilityLabel="Juntar foto" />
-          <IconButton icon="mic" size={34} iconSize={16} onPress={voice} accessibilityLabel="Gravar áudio" />
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -340,7 +369,7 @@ function GramScrub({
     borderColor: interpolateColor(
       active.get(),
       [0, 1],
-      [highlighted ? 'rgba(212,255,0,0.5)' : colors.borderStrong, colors.volt],
+      [highlighted ? voltHalf : colors.borderStrong, colors.volt],
     ),
     transform: [{ scale: 1 + active.get() * 0.08 }],
   }));
@@ -396,7 +425,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   title: { fontFamily: fonts.uiSemiBold, fontSize: 16, color: colors.text },
-  aiChip: { borderWidth: 1, borderColor: 'rgba(212,255,0,0.45)', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3 },
+  aiChip: { borderWidth: 1, borderColor: withAlpha(colors.volt, 0.45), borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3 },
   content: { paddingHorizontal: pagePadding, paddingTop: 20, paddingBottom: 24, gap: 16 },
   userMessage: { alignItems: 'flex-end', gap: 6 },
   bubble: {
@@ -414,15 +443,20 @@ const styles = StyleSheet.create({
   bubbleText: { fontFamily: fonts.ui, paddingLeft: 6 },
   time: { fontFamily: fonts.mono, fontSize: 10, color: colors.textMuted },
   aiMessage: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  aiAvatar: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
-    backgroundColor: colors.volt,
+  aiAvatar: { width: 30, height: 34, alignItems: 'center', justifyContent: 'flex-end' },
+  hero: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 14,
+    padding: 14,
+    paddingRight: 18,
+    borderRadius: 20,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
-  aiAvatarDot: { width: 8, height: 8, backgroundColor: colors.bg },
+  heroText: { flex: 1, gap: 3 },
+  heroName: { fontFamily: fonts.displayBold, fontSize: 20, color: colors.text },
   aiText: { fontFamily: fonts.ui, lineHeight: 20 },
   dots: { flexDirection: 'row', gap: 5, height: 26, alignItems: 'center' },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.textMuted },
@@ -471,7 +505,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  editOn: { borderColor: 'rgba(212,255,0,0.5)' },
+  editOn: { borderColor: voltHalf },
   editText: { fontFamily: fonts.uiMedium, fontSize: 14, color: colors.text },
   confirm: { borderRadius: 14 },
   composer: { paddingHorizontal: pagePadding, paddingTop: 8 },
