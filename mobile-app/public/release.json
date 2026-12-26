@@ -1,8 +1,7 @@
 {
-  "version": "1.4.0",
+  "version": "1.4.1",
   "date": "2026-12-26",
   "notes": [
-    "No treino, cada exercício mostra uma demonstração animada da posição inicial e final (toca para pausar)",
-    "PT: biblioteca com 57 exercícios para escolher a demonstração de cada exercício do plano, com procura e filtro por músculo"
+    "Botão de pausa e play na demonstração do exercício, para se ver logo se está a mexer"
   ]
 }
