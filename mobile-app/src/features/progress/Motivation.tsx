@@ -5,7 +5,7 @@ import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { Card, CardRow } from '@/components/Surface';
 import type { RankRow, Streak } from '@/features/progress/streak';
-import { colors, fonts } from '@/theme/tokens';
+import { colors, fonts, withAlpha } from '@/theme/tokens';
 
 const weeksLabel = (n: number) => (n === 1 ? '1 semana' : `${n} semanas`);
 const workoutsLabel = (n: number) => (n === 1 ? '1 treino' : `${n} treinos`);
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.surfaceRaised,
   },
-  flameLit: { backgroundColor: 'rgba(212,255,0,0.1)' },
+  flameLit: { backgroundColor: withAlpha(colors.volt, 0.1) },
   streakValue: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.text, marginTop: 2 },
   weeks: { flexDirection: 'row', gap: 6 },
   week: { flex: 1, height: 8, borderRadius: 4, backgroundColor: colors.placeholder },
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   rankHeader: { gap: 2, alignItems: 'flex-start', flexDirection: 'column', paddingHorizontal: 16, paddingVertical: 14 },
   rankTitle: { fontFamily: fonts.uiSemiBold, fontSize: 15, color: colors.text },
   rankRow: { paddingHorizontal: 16, paddingVertical: 11 },
-  rankMe: { backgroundColor: 'rgba(212,255,0,0.06)' },
+  rankMe: { backgroundColor: withAlpha(colors.volt, 0.06) },
   place: { width: 18, textAlign: 'center', fontFamily: fonts.mono, fontSize: 13, color: colors.textMuted },
   placeTop: { color: colors.volt },
   rankName: { fontFamily: fonts.uiMedium, fontSize: 14, color: colors.text },

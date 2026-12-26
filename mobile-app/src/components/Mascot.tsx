@@ -13,7 +13,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { colors } from '@/theme/tokens';
+import { scheme } from '@/theme/tokens';
 
 export type MascotMood = 'idle' | 'thinking' | 'happy' | 'unsure';
 
@@ -113,7 +113,7 @@ export function Mascot({
           <Animated.View style={[styles.eyes, { top: s * 0.3, gap: s * 0.17 }, happy ? null : eyesStyle]}>
             {[0, 1].map((i) =>
               happy ? (
-                <View key={i} style={{ width: eyeW * 1.2, height: eyeW * 0.75, borderTopLeftRadius: eyeW, borderTopRightRadius: eyeW, borderTopWidth: s * 0.03, borderLeftWidth: s * 0.03, borderRightWidth: s * 0.03, borderColor: colors.bg, marginTop: eyeH * 0.25 }} />
+                <View key={i} style={{ width: eyeW * 1.2, height: eyeW * 0.75, borderTopLeftRadius: eyeW, borderTopRightRadius: eyeW, borderTopWidth: s * 0.03, borderLeftWidth: s * 0.03, borderRightWidth: s * 0.03, borderColor: INK, marginTop: eyeH * 0.25 }} />
               ) : (
                 <View key={i} style={[styles.eye, { width: eyeW, height: eyeH, borderRadius: eyeW }]}>
                   <View style={[styles.glint, { width: eyeW * 0.38, height: eyeW * 0.38, borderRadius: eyeW, top: eyeH * 0.16, left: eyeW * 0.5 }]} />
@@ -157,21 +157,24 @@ export function Mascot({
 }
 
 const DARK_GREEN = '#7FA600';
+/** Grão keeps his own colours in both themes: a lime chickpea with dark features. */
+const LIME = '#D4FF00';
+const INK = '#0B0C0E';
 
 const styles = StyleSheet.create({
-  shadow: { position: 'absolute', backgroundColor: 'rgba(0,0,0,0.55)' },
+  shadow: { position: 'absolute', backgroundColor: scheme === 'light' ? 'rgba(14,17,22,0.14)' : 'rgba(0,0,0,0.55)' },
   sprout: { position: 'absolute', alignItems: 'center', justifyContent: 'flex-end', zIndex: 1 },
   stem: { backgroundColor: DARK_GREEN },
   leaf: { position: 'absolute', backgroundColor: '#9BC800' },
-  body: { flex: 1, backgroundColor: colors.volt, overflow: 'hidden' },
+  body: { flex: 1, backgroundColor: LIME, overflow: 'hidden' },
   belly: { position: 'absolute', backgroundColor: 'rgba(90,120,0,0.18)' },
   shine: { position: 'absolute', backgroundColor: 'rgba(255,255,255,0.55)' },
   eyes: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'center' },
-  eye: { backgroundColor: colors.bg },
+  eye: { backgroundColor: INK },
   glint: { position: 'absolute', backgroundColor: '#FFFFFF' },
   cheek: { position: 'absolute', backgroundColor: 'rgba(255,120,110,0.35)' },
-  mouth: { position: 'absolute', borderColor: colors.bg },
-  mouthOpen: { position: 'absolute', backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' },
+  mouth: { position: 'absolute', borderColor: INK },
+  mouthOpen: { position: 'absolute', backgroundColor: INK, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' },
   tongue: { backgroundColor: '#FF7A6E', marginBottom: -2 },
-  mouthO: { position: 'absolute', backgroundColor: colors.bg },
+  mouthO: { position: 'absolute', backgroundColor: INK },
 });

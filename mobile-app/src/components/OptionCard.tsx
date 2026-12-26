@@ -11,7 +11,10 @@ import { AppText } from '@/components/AppText';
 import { Icon, type IconName } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { easeOut } from '@/theme/motion';
-import { colors, durations, fonts } from '@/theme/tokens';
+import { colors, durations, fonts, withAlpha } from '@/theme/tokens';
+
+const voltEdge = withAlpha(colors.volt, 0.7);
+const voltClear = withAlpha(colors.volt, 0);
 
 type OptionCardProps = {
   title: string;
@@ -33,7 +36,7 @@ export function OptionCard({ title, description, icon, selected, onPress, traili
   }, [progress, selected]);
 
   const cardStyle = useAnimatedStyle(() => ({
-    borderColor: interpolateColor(progress.get(), [0, 1], [colors.border, 'rgba(212,255,0,0.7)']),
+    borderColor: interpolateColor(progress.get(), [0, 1], [colors.border, voltEdge]),
     backgroundColor: compact
       ? interpolateColor(progress.get(), [0, 1], [colors.surface, colors.surfaceRaised])
       : colors.surface,
@@ -80,7 +83,7 @@ export function Radio({ selected, size }: { selected: boolean; size: number }) {
   }, [fill, selected]);
 
   const outerStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(fill.get(), [0, 1], ['rgba(212,255,0,0)', colors.volt]),
+    backgroundColor: interpolateColor(fill.get(), [0, 1], [voltClear, colors.volt]),
     borderColor: interpolateColor(fill.get(), [0, 1], [colors.borderStrong, colors.volt]),
   }));
   const dotStyle = useAnimatedStyle(() => ({

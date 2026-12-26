@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Body, { type ExtendedBodyPart, type Slug } from 'react-native-body-highlighter';
 
 import { AppText } from '@/components/AppText';
-import { colors, fonts } from '@/theme/tokens';
+import { colors, fonts, withAlpha } from '@/theme/tokens';
 
 export type MuscleTag = { label: string; sets: string; hot: boolean };
 
@@ -23,7 +23,7 @@ type MuscleMapProps = {
 
 const card = colors.viewport3d;
 /** Muscles nobody trained this week. */
-const unlit = '#2A2F37';
+const unlit = colors.muscleUnlit;
 
 /** The anatomy drawing's muscles for each group the exercise library uses. */
 const SLUGS: Record<Group, Slug[]> = {
@@ -39,9 +39,9 @@ const GROUP_OF = new Map<string, Group>(
 
 /** Drawn but never lit: a quiet frame around the muscles that count. */
 const FRAME: Slug[] = ['head', 'hair', 'neck', 'hands', 'feet', 'knees', 'ankles', 'abs', 'obliques'];
-const frameFill = '#20242B';
+const frameFill = colors.muscleFrame;
 
-const volt = (alpha: number) => `rgba(212, 255, 0, ${alpha.toFixed(2)})`;
+const volt = (alpha: number) => withAlpha(colors.volt, Number(alpha.toFixed(2)));
 
 /**
  * Weekly volume on the body: an anatomical front and back drawing, brighter the
@@ -71,7 +71,7 @@ export function MuscleMap({ title, note, height = 320, muscles = [], accessibili
       data={data}
       side={side}
       scale={scale}
-      border="#3A404A"
+      border={colors.muscleOutline}
       defaultFill={frameFill}
       defaultStroke={card}
       defaultStrokeWidth={1.5}
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
   },
-  rowOn: { backgroundColor: 'rgba(212,255,0,0.07)' },
+  rowOn: { backgroundColor: withAlpha(colors.volt, 0.07) },
   rowLabel: { width: 64, fontFamily: fonts.uiMedium, fontSize: 13, color: colors.text },
   track: { flex: 1, height: 6, borderRadius: 3, backgroundColor: unlit, overflow: 'hidden' },
   bar: { height: 6, borderRadius: 3, backgroundColor: colors.volt },

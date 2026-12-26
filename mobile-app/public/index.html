@@ -33,6 +33,10 @@
         -webkit-tap-highlight-color: transparent;
         -webkit-touch-callout: none;
       }
+      html.light,
+      html.light body {
+        background-color: #f4f5f7;
+      }
       /* Scrolling happens inside the app's own ScrollViews. */
       body {
         margin: 0;
@@ -60,6 +64,22 @@
         flex: 1;
       }
     </style>
+    <script>
+      // Paint the page in the chosen theme before the app loads, so a light launch does not flash dark.
+      // Same key and colours as src/theme/scheme.web.ts and the bg token in src/theme/tokens.ts.
+      (function () {
+        var choice = null;
+        try {
+          choice = localStorage.getItem('trakio.theme');
+        } catch (e) {}
+        var light =
+          choice === 'light' ||
+          (choice !== 'dark' && window.matchMedia('(prefers-color-scheme: light)').matches);
+        if (!light) return;
+        document.documentElement.className = 'light';
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F4F5F7');
+      })();
+    </script>
     <script>
       // Chrome fires this before the app has loaded; InstallPrompt.web.tsx picks it up.
       window.addEventListener('beforeinstallprompt', function (event) {

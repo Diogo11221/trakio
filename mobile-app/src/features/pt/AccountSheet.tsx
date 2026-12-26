@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { showAlert } from '@/lib/alert';
+import { AppearancePicker } from '@/components/AppearancePicker';
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { Avatar } from '@/components/Avatar';
@@ -74,6 +75,12 @@ export function AccountSheet({ visible, onClose }: { visible: boolean; onClose: 
           label="Ver tutorial"
           onPress={() => go(() => router.push({ pathname: '/tutorial', params: { role: 'trainer' } }))}
         />
+        <View style={[styles.row, styles.divider]}>
+          <AppText variant="label" style={styles.flex}>
+            Tema
+          </AppText>
+          <AppearancePicker />
+        </View>
         <Row
           label="Verificar perfil"
           value={verificationSent ? 'Em análise' : `${done} de ${steps.length}`}

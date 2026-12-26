@@ -1,6 +1,8 @@
 import { Image, type ImageSource } from 'expo-image';
 import type { StyleProp, ImageStyle } from 'react-native';
 
+import { colors, scheme, type Palette } from '@/theme/tokens';
+
 /** Every static icon exported from the Figma file, keyed by a readable name. */
 export const icons = {
   apple: require('@/assets/figma/icon-apple.svg'),
@@ -73,6 +75,81 @@ export const icons = {
 
 export type IconName = keyof typeof icons;
 
+/**
+ * The SVGs are drawn in the dark theme's colours. In the light theme each monochrome icon is tinted with
+ * the token its colour stands for; the few with two colours have a light copy instead.
+ */
+const themeColor: Partial<Record<IconName, keyof Palette>> = {
+  apple: 'bg',
+  attachCamera: 'text',
+  attachFile: 'text',
+  attachPhotos: 'text',
+  attachWorkout: 'text',
+  bank: 'textSoft',
+  card: 'textSoft',
+  expand: 'textFaint',
+  file: 'bg',
+  more: 'textSoft',
+  plan: 'textSoft',
+  plus: 'text',
+  ptTabEarnings: 'textMuted',
+  ptTabHome: 'volt',
+  ptTabMessages: 'textMuted',
+  ptTabPlans: 'textMuted',
+  ptTabStudents: 'textMuted',
+  send: 'bg',
+  upload: 'textMuted',
+  arrowRight: 'bg',
+  camera: 'textSoft',
+  cameraDark: 'bg',
+  checkDark: 'bg',
+  checkVolt: 'volt',
+  checkVolt18: 'volt',
+  checkVolt36: 'volt',
+  chevronDown: 'textMuted',
+  chevronLeft: 'text',
+  chevronLeftLarge: 'text',
+  chevronRight: 'textMuted',
+  chevronRightFaint: 'textFaint',
+  chevronRightSmall: 'textMuted',
+  close: 'textMuted',
+  closeLight: 'textSoft',
+  dateNext: 'borderStrong',
+  datePrev: 'textMuted',
+  done: 'volt',
+  dotGreen: 'success',
+  dotVolt: 'volt',
+  drag: 'textFaint',
+  dumbbell: 'volt',
+  dumbbellMuted: 'textMuted',
+  heart: 'textMuted',
+  info: 'textMuted',
+  lock: 'textMuted',
+  mic: 'textSoft',
+  search: 'textMuted',
+  share: 'text',
+  skip: 'text',
+  star: 'textSoft',
+  starFilled: 'text',
+  statusDone: 'volt',
+  statusPostponed: 'textMuted',
+  tabNutrition: 'textMuted',
+  tabProfile: 'textMuted',
+  tabProgress: 'textMuted',
+  tabToday: 'volt',
+  tabTrain: 'textMuted',
+  trophy: 'volt',
+  flame: 'volt',
+  flameOff: 'textFaint',
+  users: 'textSoft',
+};
+
+const lightVariants: Partial<Record<IconName, ImageSource>> = {
+  logoRing: require('@/assets/figma/light/logo-ring.svg'),
+  statusVerified: require('@/assets/figma/light/status-verified.svg'),
+  verified: require('@/assets/figma/light/icon-verified.svg'),
+};
+
 type IconProps = {
   name: IconName;
   size: number;
@@ -82,11 +159,13 @@ type IconProps = {
 };
 
 export function Icon({ name, size, tint, style }: IconProps) {
+  const light = scheme === 'light';
+  const token = themeColor[name];
   return (
     <Image
-      source={icons[name]}
+      source={(light && lightVariants[name]) || icons[name]}
       style={[{ width: size, height: size }, style]}
-      tintColor={tint}
+      tintColor={tint ?? (light && token ? colors[token] : undefined)}
       contentFit="contain"
       transition={0}
       accessible={false}

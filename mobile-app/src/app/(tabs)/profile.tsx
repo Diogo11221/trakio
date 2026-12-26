@@ -10,6 +10,7 @@ import { Portrait } from '@/components/Portrait';
 import { PressableScale } from '@/components/PressableScale';
 import { Reveal, Screen } from '@/components/Screen';
 import { ProfileSkeleton } from '@/components/skeletons';
+import { AppearancePicker } from '@/components/AppearancePicker';
 import { Card, CardRow, Pill, SectionLabel } from '@/components/Surface';
 import { Toggle } from '@/components/Toggle';
 import { PremiumSheet } from '@/features/nutrition/PremiumSheet';
@@ -140,6 +141,7 @@ export default function Profile() {
         <Reveal index={8}>
           <Card radius={16}>
             <SettingRow label="Calculadoras" value="Massa corporal, calorias…" onPress={() => router.push('/tools')} />
+            <SettingRow label="Tema" trailing={<AppearancePicker />} />
             {updatesSupported ? (
               <SettingRow
                 label="Verificar atualizações"

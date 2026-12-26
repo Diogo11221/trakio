@@ -6,7 +6,7 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { SegmentedControl } from '@/components/SegmentedControl';
-import { colors, springs } from '@/theme/tokens';
+import { colors, springs, withAlpha } from '@/theme/tokens';
 
 export const DEMO_HEIGHT = 318;
 
@@ -60,11 +60,11 @@ export function ExerciseDemo({ name }: { name: string }) {
         </Animated.View>
       </GestureDetector>
       <LinearGradient
-        colors={['rgba(11,12,14,0)', colors.bg]}
+        colors={[withAlpha(colors.bg, 0), colors.bg]}
         style={styles.fadeBottom}
         pointerEvents="none"
       />
-      <LinearGradient colors={['rgba(11,12,14,0.85)', 'rgba(11,12,14,0)']} style={styles.fadeTop} pointerEvents="none" />
+      <LinearGradient colors={[withAlpha(colors.bg, 0.85), withAlpha(colors.bg, 0)]} style={styles.fadeTop} pointerEvents="none" />
       <View style={styles.controls}>
         <SegmentedControl
           options={angles}

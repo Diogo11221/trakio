@@ -22,7 +22,7 @@ import { Reveal } from '@/components/Screen';
 import type { IconName } from '@/components/Icon';
 import { haptics } from '@/lib/haptics';
 import { useSettings, type TrainingMode } from '@/state/settings';
-import { colors, fonts, pagePadding } from '@/theme/tokens';
+import { colors, fonts, pagePadding, withAlpha } from '@/theme/tokens';
 
 const options: { mode: TrainingMode; title: string; description: string; icon: IconName }[] = [
   { mode: 'solo', title: 'Sozinho', description: 'Cria os teus planos ou usa templates.', icon: 'dumbbell' },
@@ -75,8 +75,8 @@ export default function Welcome() {
               accessibilityLabel="Atleta em 3D no supino inclinado"
             />
           </Animated.View>
-          <LinearGradient colors={['rgba(11,12,14,0.9)', 'rgba(11,12,14,0)']} style={styles.fadeTop} />
-          <LinearGradient colors={['rgba(11,12,14,0)', colors.bg]} style={styles.fadeBottom} />
+          <LinearGradient colors={[withAlpha(colors.bg, 0.9), withAlpha(colors.bg, 0)]} style={styles.fadeTop} />
+          <LinearGradient colors={[withAlpha(colors.bg, 0), colors.bg]} style={styles.fadeBottom} />
         </Animated.View>
 
         <View style={[styles.logo, { top: insets.top + 12 }]}>

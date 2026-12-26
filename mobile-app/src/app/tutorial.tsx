@@ -21,7 +21,7 @@ import { PressableScale } from '@/components/PressableScale';
 import { useTour } from '@/features/tour/Tour';
 import { markTutorialSeen } from '@/features/tutorial/seen';
 import { useAuth } from '@/state/auth';
-import { colors, fonts, pagePadding } from '@/theme/tokens';
+import { colors, fonts, pagePadding, withAlpha } from '@/theme/tokens';
 
 type Slide = {
   title: string;
@@ -291,8 +291,8 @@ const styles = StyleSheet.create({
   slide: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: pagePadding, gap: 28 },
   art: { width: ART, height: ART, alignItems: 'center', justifyContent: 'center' },
   ring: { position: 'absolute', borderRadius: ART, borderWidth: 1 },
-  ringOuter: { width: ART, height: ART, borderColor: 'rgba(212,255,0,0.08)' },
-  ringMiddle: { width: ART * 0.72, height: ART * 0.72, borderColor: 'rgba(212,255,0,0.16)' },
+  ringOuter: { width: ART, height: ART, borderColor: withAlpha(colors.volt, 0.08) },
+  ringMiddle: { width: ART * 0.72, height: ART * 0.72, borderColor: withAlpha(colors.volt, 0.16) },
   ringPulse: { width: ART * 0.5, height: ART * 0.5, borderColor: colors.voltBorder },
   core: {
     width: ART * 0.5,

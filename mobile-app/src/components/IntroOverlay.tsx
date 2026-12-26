@@ -11,6 +11,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { easeOut } from '@/theme/motion';
+import { consumeSkipIntro } from '@/theme/scheme';
 import { colors, fonts } from '@/theme/tokens';
 
 const RING = 64;
@@ -21,7 +22,8 @@ const RING = 64;
  * away to the app. Runs once per launch, ~1.4 s.
  */
 export function IntroOverlay() {
-  const [done, setDone] = useState(false);
+  // Not after a restart for a theme change: that should feel like a repaint, not a new launch.
+  const [done, setDone] = useState(consumeSkipIntro);
   const turn = useSharedValue(0);
   const word = useSharedValue(0);
   const shift = useSharedValue(0);

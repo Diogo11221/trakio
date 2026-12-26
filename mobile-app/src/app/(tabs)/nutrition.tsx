@@ -30,7 +30,7 @@ import { formatThousands } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { useSettings } from '@/state/settings';
 import { enterRise } from '@/theme/motion';
-import { colors, fonts, springs } from '@/theme/tokens';
+import { colors, fonts, springs, withAlpha } from '@/theme/tokens';
 import { refreshMockData } from '@/lib/refresh';
 
 /** How far back the day picker goes. */
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   mealPhoto: { width: 40, height: 40, borderRadius: 10 },
   mealTitle: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   mealName: { fontSize: 15 },
-  aiTag: { borderWidth: 1, borderColor: 'rgba(212,255,0,0.45)', borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 },
+  aiTag: { borderWidth: 1, borderColor: withAlpha(colors.volt, 0.45), borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 },
   aiText: { fontFamily: fonts.mono, fontSize: 9, letterSpacing: 0.36, color: colors.volt },
   kcal: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   kcalValue: { fontFamily: fonts.monoMedium, fontSize: 15, color: colors.text },

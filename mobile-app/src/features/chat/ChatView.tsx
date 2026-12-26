@@ -14,7 +14,7 @@ import type { ChatMessage } from '@/features/pt/data';
 import { formatTimeOfDay } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { enterRise } from '@/theme/motion';
-import { colors, fonts, pagePadding } from '@/theme/tokens';
+import { colors, fonts, pagePadding, withAlpha } from '@/theme/tokens';
 
 export type ChatViewProps = {
   messages: ChatMessage[];
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 10,
-    backgroundColor: 'rgba(11,12,14,0.12)',
+    backgroundColor: withAlpha(colors.bg, 0.12),
     alignItems: 'center',
     justifyContent: 'center',
   },

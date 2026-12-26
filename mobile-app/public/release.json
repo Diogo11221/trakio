@@ -1,7 +1,8 @@
 {
-  "version": "1.2.5",
-  "date": "2026-12-25",
+  "version": "1.3.0",
+  "date": "2026-12-26",
   "notes": [
-    "O corpo do Progresso voltou a mostrar a frente e as costas lado a lado, sem rodar"
+    "Tema claro: a app segue o modo claro ou escuro do telemóvel",
+    "Podes escolher Sistema, Claro ou Escuro em Perfil → Tema (no PT, no menu da tua foto)"
   ]
 }

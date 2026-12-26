@@ -247,7 +247,7 @@ function TourOverlay({
       {/* Blocks taps on the app underneath while the tour is open. */}
       <Pressable style={StyleSheet.absoluteFill} onPress={() => undefined} accessible={false}>
         <Svg width={width} height={height}>
-          <Path d={path} fill="rgba(5,6,8,0.78)" fillRule="evenodd" />
+          <Path d={path} fill={colors.tourScrim} fillRule="evenodd" />
         </Svg>
       </Pressable>
 

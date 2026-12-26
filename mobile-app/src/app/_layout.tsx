@@ -2,7 +2,7 @@ import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-goog
 import { JetBrainsMono_400Regular, JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono';
 import { SpaceGrotesk_500Medium, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import { useFonts } from 'expo-font';
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -21,14 +21,23 @@ import { TourProvider } from '@/features/tour/Tour';
 import { AuthProvider } from '@/state/auth';
 import { ChatProvider } from '@/state/chat';
 import { SettingsProvider } from '@/state/settings';
-import { colors } from '@/theme/tokens';
+import { onSystemSchemeChange, restartApp, systemScheme } from '@/theme/scheme';
+import { colors, scheme, themePreference } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ duration: 200, fade: true });
 
+const baseTheme = scheme === 'light' ? DefaultTheme : DarkTheme;
 const navigationTheme = {
-  ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bg, primary: colors.volt, border: colors.border },
+  ...baseTheme,
+  colors: {
+    ...baseTheme.colors,
+    background: colors.bg,
+    card: colors.bg,
+    text: colors.text,
+    primary: colors.volt,
+    border: colors.border,
+  },
 };
 
 export default function RootLayout() {
@@ -46,6 +55,14 @@ export default function RootLayout() {
     if (loaded || error) SplashScreen.hideAsync();
   }, [loaded, error]);
 
+  // Following the phone: when it switches between light and dark, start again with the other palette.
+  useEffect(() => {
+    if (themePreference !== 'system') return;
+    return onSystemSchemeChange(() => {
+      if (systemScheme() !== scheme) restartApp();
+    });
+  }, []);
+
   if (!loaded && !error) return null;
 
   return (
@@ -59,7 +76,7 @@ export default function RootLayout() {
                   <DiaryProvider>
                     <WeightProvider>
                       <WorkoutProvider>
-                        <StatusBar style="light" />
+                        <StatusBar style={scheme === 'light' ? 'dark' : 'light'} />
                         <TourProvider>
                         <Stack
                           screenOptions={{

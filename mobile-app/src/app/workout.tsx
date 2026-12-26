@@ -26,7 +26,7 @@ import { haptics } from '@/lib/haptics';
 import { useNow } from '@/lib/useNow';
 import { useSettings } from '@/state/settings';
 import { layoutGlide } from '@/theme/motion';
-import { colors, fonts, pagePadding } from '@/theme/tokens';
+import { colors, fonts, pagePadding, withAlpha } from '@/theme/tokens';
 
 /** Cliente · Treino A (série em curso) ⇄ B (descanso), with D (ordem) as a sheet. Tab bar hidden: focus mode. */
 export default function Workout() {
@@ -230,7 +230,7 @@ export default function Workout() {
           </View>
 
           <LinearGradient
-            colors={['rgba(11,12,14,0)', colors.bg, colors.bg]}
+            colors={[withAlpha(colors.bg, 0), colors.bg, colors.bg]}
             locations={[0, 0.3, 1]}
             style={[styles.bottom, { paddingBottom: insets.bottom + 10 }]}
             pointerEvents="box-none"

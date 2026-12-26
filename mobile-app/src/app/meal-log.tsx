@@ -29,7 +29,9 @@ import { formatTimeOfDay } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { dayKey, newId } from '@/lib/persist';
 import { enterRise, layoutGlide } from '@/theme/motion';
-import { colors, durations, fonts, pagePadding } from '@/theme/tokens';
+import { colors, durations, fonts, pagePadding, withAlpha } from '@/theme/tokens';
+
+const voltHalf = withAlpha(colors.volt, 0.5);
 
 const GRAM_STEP = 5;
 const STEP_DISTANCE = 10;
@@ -367,7 +369,7 @@ function GramScrub({
     borderColor: interpolateColor(
       active.get(),
       [0, 1],
-      [highlighted ? 'rgba(212,255,0,0.5)' : colors.borderStrong, colors.volt],
+      [highlighted ? voltHalf : colors.borderStrong, colors.volt],
     ),
     transform: [{ scale: 1 + active.get() * 0.08 }],
   }));
@@ -423,7 +425,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   title: { fontFamily: fonts.uiSemiBold, fontSize: 16, color: colors.text },
-  aiChip: { borderWidth: 1, borderColor: 'rgba(212,255,0,0.45)', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3 },
+  aiChip: { borderWidth: 1, borderColor: withAlpha(colors.volt, 0.45), borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3 },
   content: { paddingHorizontal: pagePadding, paddingTop: 20, paddingBottom: 24, gap: 16 },
   userMessage: { alignItems: 'flex-end', gap: 6 },
   bubble: {
@@ -503,7 +505,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  editOn: { borderColor: 'rgba(212,255,0,0.5)' },
+  editOn: { borderColor: voltHalf },
   editText: { fontFamily: fonts.uiMedium, fontSize: 14, color: colors.text },
   confirm: { borderRadius: 14 },
   composer: { paddingHorizontal: pagePadding, paddingTop: 8 },

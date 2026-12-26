@@ -20,7 +20,7 @@ import { useTrainer } from '@/features/pt/store';
 import { formatTimeOfDay } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { easeOut } from '@/theme/motion';
-import { colors, fonts, pagePadding } from '@/theme/tokens';
+import { colors, fonts, pagePadding, withAlpha } from '@/theme/tokens';
 import { StudentAvatar } from '@/features/pt/components';
 
 function restLabel(seconds: number): string {
@@ -179,7 +179,7 @@ export default function PlanEditor() {
       </ScrollView>
 
       <LinearGradient
-        colors={['rgba(11,12,14,0)', colors.bg, colors.bg]}
+        colors={[withAlpha(colors.bg, 0), colors.bg, colors.bg]}
         locations={[0, 0.3, 1]}
         style={[styles.bottom, { paddingBottom: insets.bottom + 10 }]}
       >

@@ -26,7 +26,7 @@ import { TourTarget } from '@/features/tour/Tour';
 import { dayKey } from '@/lib/persist';
 import { useChat } from '@/state/chat';
 import { formatThousands, formatToday, greeting } from '@/lib/format';
-import { colors, fonts, springs } from '@/theme/tokens';
+import { colors, fonts, springs, withAlpha } from '@/theme/tokens';
 import { refreshMockData } from '@/lib/refresh';
 import { firstName, useClientProfile } from '@/state/auth';
 
@@ -108,10 +108,10 @@ export default function Today() {
           <Card radius={22} style={styles.today}>
             <View style={styles.render} pointerEvents="none">
               <Image source={require('@/assets/figma/render-bench.jpg')} style={StyleSheet.absoluteFill} contentFit="cover" />
-              <LinearGradient colors={['rgba(20,22,26,0)', colors.surface]} style={styles.renderFadeBottom} />
+              <LinearGradient colors={[withAlpha(colors.surface, 0), colors.surface]} style={styles.renderFadeBottom} />
             </View>
             <LinearGradient
-              colors={[colors.surface, 'rgba(20,22,26,0)', 'rgba(20,22,26,0)']}
+              colors={[colors.surface, withAlpha(colors.surface, 0), withAlpha(colors.surface, 0)]}
               locations={[0, 0.45, 1]}
               start={{ x: 0, y: 0.5 }}
               end={{ x: 1, y: 0.5 }}
