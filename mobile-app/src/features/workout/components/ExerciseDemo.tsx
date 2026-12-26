@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { AppText } from '@/components/AppText';
@@ -14,24 +14,30 @@ export const DEMO_HEIGHT = 318;
 
 /**
  * The exercise in two positions, start and end, shown in turn like a GIF. Uses the drawing the PT chose,
- * or the app's default for that exercise. Tap to pause.
+ * or the app's default for that exercise. The button in the corner pauses it.
  */
-export function ExerciseDemo({ id, name }: { id: string; name: string }) {
+/** The drawing for an exercise: the PT's choice on this phone, else the app's default. */
+export function useDemoFor(id: string, name: string): string | null {
   const { choices } = useDemoChoices();
+  return choices[choiceKey(name)] ?? defaultDemoFor({ id, name });
+}
+
+export function ExerciseDemo({ id, name }: { id: string; name: string }) {
   const [playing, setPlaying] = useState(true);
-  const demoId = choices[choiceKey(name)] ?? defaultDemoFor({ id, name });
+  const demoId = useDemoFor(id, name);
 
   return (
     <View style={styles.root}>
       {demoId ? (
-        <Pressable
-          onPress={() => setPlaying((p) => !p)}
-          style={styles.stage}
-          accessibilityRole="button"
-          accessibilityLabel={`Demonstração: ${name}. ${playing ? 'Toca para pausar' : 'Toca para continuar'}`}
-        >
-          <ExerciseAnimation key={demoId} demoId={demoId} playing={playing} style={styles.drawing} />
-        </Pressable>
+        <View style={styles.stage}>
+          <ExerciseAnimation
+            key={demoId}
+            demoId={demoId}
+            playing={playing}
+            style={styles.drawing}
+            accessibilityLabel={`Demonstração: ${name}`}
+          />
+        </View>
       ) : (
         <View style={styles.empty}>
           <AppText variant="small" tone="muted">
@@ -71,7 +77,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.viewport3d,
   },
   // Clear of the back button and timer at the top.
-  stage: { position: 'absolute', top: 58, left: 0, right: 0, bottom: 46, alignItems: 'center' },
+  stage: { position: 'absolute', top: 58, left: 0, right: 0, bottom: 58, alignItems: 'center' },
   drawing: { width: '100%', height: '100%' },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   fadeBottom: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 44 },
@@ -79,7 +85,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 20,
     right: 16,
-    bottom: 8,
+    bottom: 18,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -115,8 +121,7 @@ function PlayPause({ playing }: { playing: boolean }) {
 
 /** Small still of the exercise for lists, on a raised tile; falls back to `fallback` when there is no drawing. */
 export function ExerciseThumb({ id, name, size = 48, fallback }: { id: string; name: string; size?: number; fallback?: ReactNode }) {
-  const { choices } = useDemoChoices();
-  const demoId = choices[choiceKey(name)] ?? defaultDemoFor({ id, name });
+  const demoId = useDemoFor(id, name);
   if (!demoId) return <>{fallback}</>;
   return (
     <View style={[thumbStyles.tile, { width: size, height: size, borderRadius: size / 4 }]}>

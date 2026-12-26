@@ -1,7 +1,9 @@
 {
-  "version": "1.4.1",
+  "version": "1.4.2",
   "date": "2026-12-26",
   "notes": [
-    "Botão de pausa e play na demonstração do exercício, para se ver logo se está a mexer"
+    "Hoje e Treinar mostram o desenho animado do primeiro exercício em vez da foto escura",
+    "A demonstração só pausa no botão, que subiu um pouco",
+    "O ícone no separador do browser segue o tema"
   ]
 }

@@ -8,7 +8,10 @@
     "scheme": "trakio",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/images/icon.png",
+      "icon": {
+        "light": "./assets/images/icon-light.png",
+        "dark": "./assets/images/icon.png"
+      },
       "supportsTablet": false,
       "bundleIdentifier": "pt.trakio.app"
     },

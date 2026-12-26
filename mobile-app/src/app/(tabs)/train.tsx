@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -13,6 +12,7 @@ import { Reveal, Screen } from '@/components/Screen';
 import { TrainSkeleton } from '@/components/skeletons';
 import { Sheet } from '@/components/Sheet';
 import { Card, CardRow, SectionLabel } from '@/components/Surface';
+import { ExerciseThumb } from '@/features/workout/components/ExerciseDemo';
 import { exerciseLibrary, planTemplates } from '@/features/workout/data';
 import { nextPlanId, startOfWeek, useHistory, type Session } from '@/features/workout/history';
 import { useStartWorkout } from '@/features/workout/useStartWorkout';
@@ -106,7 +106,7 @@ export default function Train() {
                 >
                   <CardRow last={i === planTemplates.length - 1} style={styles.row}>
                     {isNext ? (
-                      <Image source={require('@/assets/figma/render-bench.jpg')} style={styles.thumb} contentFit="cover" />
+                      <ExerciseThumb id={plan.exercises[0].id} name={plan.exercises[0].name} />
                     ) : (
                       <View style={[styles.thumb, styles.thumbIcon]}>
                         <Icon name={done ? 'done' : 'dumbbellMuted'} size={22} />

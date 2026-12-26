@@ -1,5 +1,3 @@
-import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -18,6 +16,8 @@ import { Card } from '@/components/Surface';
 import { goalsFor, mealTotals, useDiary } from '@/features/nutrition/diary';
 import { templateFor } from '@/features/workout/data';
 import { StreakChip } from '@/features/progress/Motivation';
+import { ExerciseAnimation } from '@/features/workout/components/ExerciseAnimation';
+import { useDemoFor } from '@/features/workout/components/ExerciseDemo';
 import { weeklyStreak } from '@/features/progress/streak';
 import { useFirstRunTutorial } from '@/features/tutorial/seen';
 import { nextPlanId, readinessFrom, sameDay, useHistory } from '@/features/workout/history';
@@ -26,7 +26,7 @@ import { TourTarget } from '@/features/tour/Tour';
 import { dayKey } from '@/lib/persist';
 import { useChat } from '@/state/chat';
 import { formatThousands, formatToday, greeting } from '@/lib/format';
-import { colors, fonts, springs, withAlpha } from '@/theme/tokens';
+import { colors, fonts, springs } from '@/theme/tokens';
 import { refreshMockData } from '@/lib/refresh';
 import { firstName, useClientProfile } from '@/state/auth';
 
@@ -106,18 +106,7 @@ export default function Today() {
       <Reveal index={2}>
         <TourTarget id="today.workout">
           <Card radius={22} style={styles.today}>
-            <View style={styles.render} pointerEvents="none">
-              <Image source={require('@/assets/figma/render-bench.jpg')} style={StyleSheet.absoluteFill} contentFit="cover" />
-              <LinearGradient colors={[withAlpha(colors.surface, 0), colors.surface]} style={styles.renderFadeBottom} />
-            </View>
-            <LinearGradient
-              colors={[colors.surface, withAlpha(colors.surface, 0), withAlpha(colors.surface, 0)]}
-              locations={[0, 0.45, 1]}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
-              style={styles.renderFade}
-              pointerEvents="none"
-            />
+            <TodayDemo exercise={plan.exercises[0]} />
             <View style={styles.todayText}>
               <AppText variant="overline" tone="muted">
                 {inProgress ? 'Treino a meio' : doneToday ? 'Feito hoje' : 'Treino de hoje'}
@@ -251,15 +240,11 @@ const styles = StyleSheet.create({
   barOff: { backgroundColor: colors.borderStrong },
   barOn: { backgroundColor: colors.text },
   today: { padding: 18, gap: 14 },
-  render: { position: 'absolute', top: -1, right: -1, width: 210, height: 170 },
-  renderFadeBottom: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 48 },
-  renderFade: { position: 'absolute', top: -1, right: -1, width: 220, height: 170 },
+  demo: { position: 'absolute', top: 16, right: 12, width: 150, height: 124 },
   todayText: { gap: 6 },
   tags: { flexDirection: 'row', gap: 6 },
   tag: {
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.surfaceRaised,
     borderRadius: 6,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -277,3 +262,10 @@ const styles = StyleSheet.create({
   messageFrom: { fontFamily: fonts.uiSemiBold, fontSize: 13, color: colors.text },
   messageBody: { lineHeight: 18 },
 });
+
+/** The first exercise of today's workout, moving, where the photo used to be. */
+function TodayDemo({ exercise }: { exercise: { id: string; name: string } | undefined }) {
+  const demoId = useDemoFor(exercise?.id ?? '', exercise?.name ?? '');
+  if (!demoId) return null;
+  return <ExerciseAnimation demoId={demoId} tint={colors.textSoft} style={styles.demo} />;
+}
