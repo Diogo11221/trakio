@@ -29,7 +29,7 @@ import { formatTimeOfDay } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { dayKey, newId } from '@/lib/persist';
 import { enterRise, layoutGlide } from '@/theme/motion';
-import { colors, durations, fonts, pagePadding, withAlpha } from '@/theme/tokens';
+import { colors, durations, fonts, pagePadding, withAlpha, scheme } from '@/theme/tokens';
 
 const voltHalf = withAlpha(colors.volt, 0.5);
 
@@ -312,7 +312,7 @@ export default function MealLog() {
             placeholder="Escreve o que comeste"
             placeholderTextColor={colors.textMuted}
             selectionColor={colors.volt}
-            keyboardAppearance="dark"
+            keyboardAppearance={scheme}
             style={styles.inputText}
             accessibilityLabel="O que comeste?"
           />

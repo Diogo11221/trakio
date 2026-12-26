@@ -14,7 +14,7 @@ import type { ChatMessage } from '@/features/pt/data';
 import { formatTimeOfDay } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { enterRise } from '@/theme/motion';
-import { colors, fonts, pagePadding, withAlpha } from '@/theme/tokens';
+import { colors, fonts, pagePadding, withAlpha, scheme } from '@/theme/tokens';
 
 export type ChatViewProps = {
   messages: ChatMessage[];
@@ -129,7 +129,7 @@ export function ChatView({ messages, mine, avatar, name, subtitle, onOpenProfile
             placeholder="Escreve uma mensagem"
             placeholderTextColor={colors.textMuted}
             selectionColor={colors.volt}
-            keyboardAppearance="dark"
+            keyboardAppearance={scheme}
             multiline
             numberOfLines={1}
             onContentSizeChange={(e) => setInputHeight(e.nativeEvent.contentSize.height)}

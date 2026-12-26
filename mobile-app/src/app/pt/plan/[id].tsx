@@ -15,12 +15,16 @@ import { ReorderableList } from '@/components/ReorderableList';
 import { Reveal } from '@/components/Screen';
 import { Sheet } from '@/components/Sheet';
 import { IconButton } from '@/components/Surface';
-import { createPlanDays, exerciseLibrary, type PlanExercise } from '@/features/pt/data';
+import { createPlanDays, type PlanExercise } from '@/features/pt/data';
+import { DemoLibrarySheet } from '@/features/pt/DemoLibrarySheet';
+import { ExerciseAnimation } from '@/features/workout/components/ExerciseAnimation';
+import { choiceKey, useDemoChoices } from '@/features/workout/demoChoices';
+import { defaultDemoFor, demoById, type ExerciseDemoItem } from '@/features/workout/demos';
 import { useTrainer } from '@/features/pt/store';
 import { formatTimeOfDay } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { easeOut } from '@/theme/motion';
-import { colors, fonts, pagePadding, withAlpha } from '@/theme/tokens';
+import { colors, fonts, pagePadding, withAlpha, scheme } from '@/theme/tokens';
 import { StudentAvatar } from '@/features/pt/components';
 
 function restLabel(seconds: number): string {
@@ -47,6 +51,10 @@ export default function PlanEditor() {
   const [dayId, setDayId] = useState(days[0].id);
   const [openId, setOpenId] = useState<string | null>('supino-inclinado');
   const [libraryOpen, setLibraryOpen] = useState(false);
+  /** Exercise whose drawing is being chosen. */
+  const [demoFor, setDemoFor] = useState<PlanExercise | null>(null);
+  const { choices, remember } = useDemoChoices();
+  const demoOf = (e: PlanExercise) => e.demoId ?? choices[choiceKey(e.name)] ?? defaultDemoFor(e);
   const [scopeOpen, setScopeOpen] = useState(false);
   const [scope, setScope] = useState<'all' | 'new'>('all');
   // Ids for exercises added here only need to be unique within the plan.
@@ -72,10 +80,11 @@ export default function PlanEditor() {
       }),
     );
 
-  const addExercise = (name: string) => {
+  const addExercise = (demo: ExerciseDemoItem) => {
     const exercise: PlanExercise = {
-      id: `${name}-${(added.current += 1)}`,
-      name,
+      id: `${demo.id}-${(added.current += 1)}`,
+      name: demo.name,
+      demoId: demo.id,
       sets: 3,
       repsMin: 10,
       repsMax: 12,
@@ -97,6 +106,7 @@ export default function PlanEditor() {
 
   const finish = () => {
     savePlanDays(storeKey, days);
+    remember(days.flatMap((d) => d.exercises.map((e) => ({ name: e.name, demoId: demoOf(e) }))));
     if (student) {
       const now = new Date();
       const total = days.reduce((n, d) => n + d.exercises.length, 0);
@@ -160,6 +170,8 @@ export default function PlanEditor() {
                     haptics.tick();
                     setOpenId(openId === exercise.id ? null : exercise.id);
                   }}
+                  demoId={demoOf(exercise)}
+                  onChooseDemo={() => setDemoFor(exercise)}
                   onChange={(patch) => updateExercise(exercise.id, patch)}
                   onRemove={() => removeExercise(exercise.id)}
                 />
@@ -190,25 +202,26 @@ export default function PlanEditor() {
         />
       </LinearGradient>
 
-      <Sheet
+      <DemoLibrarySheet
         visible={libraryOpen}
         onClose={() => setLibraryOpen(false)}
-        accessibilityLabel="Adicionar exercício"
-        header={<AppText variant="subheading">Adicionar exercício</AppText>}
-      >
-        <View style={styles.library}>
-          {exerciseLibrary.map((name, i) => (
-            <PressableScale key={name} onPress={() => addExercise(name)} haptic="tick" pressedScale={0.99}>
-              <View style={[styles.libraryRow, i < exerciseLibrary.length - 1 && styles.divider]}>
-                <AppText variant="label" style={styles.flex}>
-                  {name}
-                </AppText>
-                <Icon name="plus" size={16} />
-              </View>
-            </PressableScale>
-          ))}
-        </View>
-      </Sheet>
+        onPick={addExercise}
+        title="Adicionar exercício"
+        subtitle="Escolhe pela demonstração: é a que o aluno vai ver no treino."
+      />
+
+      <DemoLibrarySheet
+        visible={demoFor !== null}
+        onClose={() => setDemoFor(null)}
+        onPick={(demo) => {
+          if (demoFor) updateExercise(demoFor.id, { demoId: demo.id });
+          haptics.success();
+          setDemoFor(null);
+        }}
+        title="Escolher demonstração"
+        subtitle={demoFor ? `Para ${demoFor.name}` : undefined}
+        selectedId={demoFor ? demoOf(demoFor) : null}
+      />
 
       <Sheet
         visible={scopeOpen}
@@ -257,6 +270,8 @@ function ExerciseRow({
   open,
   last,
   onToggle,
+  demoId,
+  onChooseDemo,
   onChange,
   onRemove,
 }: {
@@ -264,6 +279,8 @@ function ExerciseRow({
   open: boolean;
   last: boolean;
   onToggle: () => void;
+  demoId: string | null;
+  onChooseDemo: () => void;
   onChange: (patch: Partial<PlanExercise>) => void;
   onRemove: () => void;
 }) {
@@ -288,6 +305,22 @@ function ExerciseRow({
 
       {open ? (
         <Animated.View entering={FadeIn.duration(200)} style={styles.editor}>
+          <PressableScale onPress={onChooseDemo} pressedScale={0.99} style={styles.demo} accessibilityRole="button">
+            <View style={styles.demoArt}>
+              {demoId ? <ExerciseAnimation demoId={demoId} style={styles.demoDrawing} /> : <Icon name="dumbbellMuted" size={20} />}
+            </View>
+            <View style={styles.flex}>
+              <AppText variant="caption" tone="muted">
+                Demonstração
+              </AppText>
+              <AppText variant="label" numberOfLines={1}>
+                {demoById(demoId)?.name ?? 'Sem demonstração'}
+              </AppText>
+            </View>
+            <AppText variant="small" tone="volt">
+              {demoId ? 'Mudar' : 'Escolher'}
+            </AppText>
+          </PressableScale>
           <View style={styles.steppers}>
             <MiniStepper
               label="Séries"
@@ -313,7 +346,7 @@ function ExerciseRow({
             placeholder="Nota para o aluno (opcional)"
             placeholderTextColor={colors.textMuted}
             selectionColor={colors.volt}
-            keyboardAppearance="dark"
+            keyboardAppearance={scheme}
             multiline
             style={styles.note}
             accessibilityLabel="Nota para o aluno"
@@ -386,6 +419,25 @@ const styles = StyleSheet.create({
   exerciseHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   exerciseName: { fontFamily: fonts.uiSemiBold, fontSize: 14, color: colors.text },
   editor: { gap: 10 },
+  demo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 8,
+    paddingRight: 14,
+    borderRadius: 14,
+    backgroundColor: colors.surfaceRaised,
+  },
+  demoDrawing: { width: 48, height: 48 },
+  demoArt: {
+    width: 56,
+    height: 56,
+    borderRadius: 10,
+    padding: 4,
+    backgroundColor: colors.viewport3d,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   steppers: { flexDirection: 'row', gap: 8 },
   mini: {
     flex: 1,
@@ -425,8 +477,6 @@ const styles = StyleSheet.create({
   addText: { fontFamily: fonts.uiMedium, fontSize: 14, color: colors.textMuted },
   hint: { textAlign: 'center', marginTop: 8 },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 24, paddingHorizontal: pagePadding },
-  library: { backgroundColor: colors.surfaceRaised, borderRadius: 16, overflow: 'hidden', marginBottom: 4 },
-  libraryRow: { height: 50, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 12 },
   sheetHead: { gap: 6 },
   scopes: { gap: 8 },
 });

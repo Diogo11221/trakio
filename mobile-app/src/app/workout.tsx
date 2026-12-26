@@ -149,7 +149,7 @@ export default function Workout() {
             automaticallyAdjustKeyboardInsets
           >
             <View style={styles.demoSlot}>
-              <ExerciseDemo name={current.name} />
+              <ExerciseDemo id={current.id} name={current.name} />
             </View>
             <View style={styles.content}>
             <WorkoutProgress exercises={state.plan.exercises} />

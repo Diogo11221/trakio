@@ -1,8 +1,8 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "date": "2026-12-26",
   "notes": [
-    "Tema claro: a app segue o modo claro ou escuro do telemóvel",
-    "Podes escolher Sistema, Claro ou Escuro em Perfil → Tema (no PT, no menu da tua foto)"
+    "No treino, cada exercício mostra uma demonstração animada da posição inicial e final (toca para pausar)",
+    "PT: biblioteca com 57 exercícios para escolher a demonstração de cada exercício do plano, com procura e filtro por músculo"
   ]
 }

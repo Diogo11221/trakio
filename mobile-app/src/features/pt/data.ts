@@ -192,6 +192,8 @@ export type PlanExercise = {
   repsMax: number;
   restSeconds: number;
   note: string;
+  /** Drawing the student sees, from the exercise library (src/features/workout/demos.ts). */
+  demoId?: string | null;
 };
 
 export type PlanDay = { id: string; label: string; exercises: PlanExercise[] };
@@ -239,15 +241,6 @@ export function createPlanDays(): PlanDay[] {
     },
   ];
 }
-
-export const exerciseLibrary = [
-  'Supino com halteres',
-  'Flexões',
-  'Desenvolvimento militar',
-  'Tríceps na corda',
-  'Face pull',
-  'Afundos',
-];
 
 export type Payment = { id: string; student: string; person?: Person; photoUri?: string | null; name: string; pack: string; amount: number };
 

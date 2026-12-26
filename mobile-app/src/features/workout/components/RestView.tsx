@@ -5,6 +5,7 @@ import Animated, { Easing, FadeIn, useSharedValue, withTiming } from 'react-nati
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { ExerciseThumb } from '@/features/workout/components/ExerciseDemo';
 import { Icon } from '@/components/Icon';
 import { PressableScale } from '@/components/PressableScale';
 import { ProgressRing } from '@/components/ProgressRing';
@@ -66,7 +67,11 @@ export function RestView({ rest, finished, next, onAdjust, onShift, onDone }: Re
   return (
     <Animated.View entering={FadeIn.duration(320)} style={[styles.root, { gap: compact ? 16 : 22 }]}>
       <View style={styles.logged}>
-        <Image source={require('@/assets/figma/render-bench.jpg')} style={styles.thumb} contentFit="cover" />
+        <ExerciseThumb
+          id={finished.id}
+          name={finished.name}
+          fallback={<Image source={require('@/assets/figma/render-bench.jpg')} style={styles.thumb} contentFit="cover" />}
+        />
         <View style={styles.flex}>
           <AppText style={styles.exercise}>{finished.name}</AppText>
           <AppText variant="small" tone="muted">

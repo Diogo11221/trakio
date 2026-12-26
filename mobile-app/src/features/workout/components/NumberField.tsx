@@ -4,7 +4,7 @@ import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTimin
 
 import { AppText } from '@/components/AppText';
 import { haptics } from '@/lib/haptics';
-import { colors, durations, fonts, radii } from '@/theme/tokens';
+import { colors, durations, fonts, radii, scheme } from '@/theme/tokens';
 
 type NumberFieldProps = {
   value: number;
@@ -53,7 +53,7 @@ export function NumberField({ value, format, onChange, decimals, accessibilityLa
         }}
         keyboardType={decimals ? 'decimal-pad' : 'number-pad'}
         selectTextOnFocus
-        keyboardAppearance="dark"
+        keyboardAppearance={scheme}
         selectionColor={colors.volt}
         maxLength={decimals ? 6 : 3}
         accessibilityLabel={accessibilityLabel}

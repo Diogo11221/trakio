@@ -13,7 +13,7 @@ import { formatTimeOfDay } from '@/lib/format';
 import { haptics } from '@/lib/haptics';
 import { newId } from '@/lib/persist';
 import { layoutGlide } from '@/theme/motion';
-import { colors, fonts, radii } from '@/theme/tokens';
+import { colors, fonts, radii, scheme } from '@/theme/tokens';
 
 /**
  * Registo rápido (grátis): write what you ate in plain words — "2 ovos, 150 g
@@ -85,7 +85,7 @@ export function AddMealSheet({
             placeholder="Ex.: 2 ovos, 150 g de frango, arroz e salada"
             placeholderTextColor={colors.textMuted}
             selectionColor={colors.volt}
-            keyboardAppearance="dark"
+            keyboardAppearance={scheme}
             multiline
             autoFocus
             style={styles.input}

@@ -15,7 +15,7 @@ import type { Student } from '@/features/pt/data';
 import { useTrainer } from '@/features/pt/store';
 import { refreshMockData } from '@/lib/refresh';
 import { layoutGlide } from '@/theme/motion';
-import { colors, fonts } from '@/theme/tokens';
+import { colors, fonts, scheme } from '@/theme/tokens';
 
 type Filter = 'all' | 'attention' | 'new';
 
@@ -74,7 +74,7 @@ export default function Students() {
           placeholder="Procurar aluno"
           placeholderTextColor={colors.textMuted}
           selectionColor={colors.volt}
-          keyboardAppearance="dark"
+          keyboardAppearance={scheme}
           style={styles.searchInput}
           accessibilityLabel="Procurar aluno"
         />

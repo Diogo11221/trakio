@@ -13,7 +13,7 @@ import { TrainersSkeleton } from '@/components/skeletons';
 import { IconButton } from '@/components/Surface';
 import { cities, specialties, trainers, type City, type Specialty, type Trainer } from '@/features/marketplace/data';
 import { layoutGlide } from '@/theme/motion';
-import { colors, fonts, pagePadding } from '@/theme/tokens';
+import { colors, fonts, pagePadding, scheme } from '@/theme/tokens';
 
 /** Cliente · Encontrar PT. */
 export default function FindTrainer() {
@@ -45,7 +45,7 @@ export default function FindTrainer() {
           placeholder="Nome ou especialidade"
           placeholderTextColor={colors.textMuted}
           selectionColor={colors.volt}
-          keyboardAppearance="dark"
+          keyboardAppearance={scheme}
           style={styles.searchInput}
           returnKeyType="search"
           accessibilityLabel="Pesquisar PT"

@@ -12,7 +12,7 @@ import { lastMessagePreview } from '@/features/pt/data';
 import { useTrainer } from '@/features/pt/store';
 import { refreshMockData } from '@/lib/refresh';
 import { layoutGlide } from '@/theme/motion';
-import { colors, fonts } from '@/theme/tokens';
+import { colors, fonts, scheme } from '@/theme/tokens';
 import { StudentAvatar } from '@/features/pt/components';
 
 /** PT · Mensagens. */
@@ -36,7 +36,7 @@ export default function Messages() {
           placeholder="Procurar conversa"
           placeholderTextColor={colors.textMuted}
           selectionColor={colors.volt}
-          keyboardAppearance="dark"
+          keyboardAppearance={scheme}
           style={styles.searchInput}
           accessibilityLabel="Procurar conversa"
         />

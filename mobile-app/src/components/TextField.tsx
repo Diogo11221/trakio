@@ -3,7 +3,7 @@ import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
-import { colors, durations, fonts, radii } from '@/theme/tokens';
+import { colors, durations, fonts, radii, scheme } from '@/theme/tokens';
 
 type TextFieldProps = TextInputProps & {
   label: string;
@@ -34,7 +34,7 @@ export function TextField({ label, trailing, onFocus, onBlur, ...rest }: TextFie
           accessibilityLabel={label}
           placeholderTextColor={colors.textMuted}
           selectionColor={colors.volt}
-          keyboardAppearance="dark"
+          keyboardAppearance={scheme}
           style={styles.input}
           onFocus={(e) => {
             setFocused(true);
